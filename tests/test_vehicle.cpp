@@ -15,6 +15,8 @@ int main() {
     for (int i = 0; i < 500; ++i) truck.step(input, 0.02);
     assert(truck.telemetry().speed_mps > 0.0);
     assert(truck.telemetry().yaw > 0.0);
+    assert(truck.telemetry().articulation_rad > 0.0);
+    assert(truck.telemetry().trailer_yaw > 0.0);
     assert(truck.telemetry().rpm >= 650.0);
     assert(truck.telemetry().odometer_m > 0.0);
     assert(truck.telemetry().fuel_l < 300.0);
