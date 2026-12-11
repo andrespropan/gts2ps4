@@ -1,3 +1,4 @@
+#include <time.h>
 #include "../src/vehicle.hpp"
 #include "render/graphics.h"
 #include "controller.h"
