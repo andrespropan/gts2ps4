@@ -4,25 +4,28 @@
 - Núcleo C++ de simulación con pruebas automatizadas de host.
 - Compilación cruzada OpenOrbis del ejecutable PS4 y generación de EBOOT/SELF.
 - Pipeline de empaquetado PKG y validación estructural.
-- Tablero 2D nativo experimental.
+- Tablero 2D de telemetría y renderizador 3D por software.
+- Escena 3D procedural con perspectiva, búfer de profundidad, tractor, remolque, carretera, marcas viales y barreras.
+- La carretera se transforma con posición y giro del vehículo para simular seguimiento del mundo.
 - Lectura DualShock 4: acelerador/freno sostenidos, freno de estacionamiento, dirección sostenida, cambios por pulsación y encendido del motor.
 - Modelo de vehículo: ocho marchas aproximadas, neutro, reversa, par según RPM, embrague simplificado, resistencia aerodinámica, rodadura, límite de tracción, frenado, dirección cinemática, odómetro, consumo, temperatura y daño experimental.
 - Pruebas de host verifican aceleración, giro, consumo, frenado, reversa, repostaje, reparación y validación del paso temporal.
 
 ## Lo que no está terminado
-- No existe todavía un renderizador 3D de camión.
-- No hay mundo abierto, carreteras, tráfico, suspensión por rueda ni colisiones.
-- No hay cabina funcional, audio, economía completa, garaje, progresión ni guardado.
+- La geometría 3D es procedural y sencilla; no hay modelos/texturas originales ni cabina interior.
+- El renderizador es por CPU y necesita medición/optimización en hardware.
+- No hay suspensión física por rueda, colisiones completas, tráfico ni mapas variados.
+- No hay audio, menús completos, economía, garaje ni guardado.
 - El PKG no ha sido probado en una PS4 física.
 - Los valores de simulación son aproximaciones y no reproducen la física exacta de GTS2.
 
 ## Próxima secuencia técnica
-1. Integrar un backend 3D nativo de PS4 (Piglet/OpenGL ES o una solución GNM probada).
-2. Renderizar geometría procedural del camión y una cámara de seguimiento.
-3. Construir un patio de pruebas y una carretera con límites y colisiones.
-4. Añadir suspensión, transferencia de carga, diferenciales y caja alta/baja.
-5. Añadir cabina, instrumentos, audio, menú, garaje, combustible, mantenimiento y guardado.
-6. Optimizar, empaquetar y validar en hardware real.
+1. Probar el PKG actual en una PS4 real y corregir cualquier fallo de arranque/rendimiento.
+2. Optimizar el rasterizador o migrar la escena a Piglet/OpenGL ES/GNM con un backend comprobado.
+3. Añadir suspensión, transferencia de carga, diferenciales, caja alta/baja y colisiones.
+4. Añadir interior de cabina, instrumentos, audio y animación de ruedas.
+5. Construir patio/garaje, carreteras, tráfico, contratos, economía, combustible, mantenimiento y guardado.
+6. Optimizar, empaquetar y validar cada versión en hardware real.
 
 ## Límite técnico y procedencia
 Este proyecto es una recreación independiente inspirada en Grand Truck Simulator 2. El XAPK Android ARM64/Unity IL2CPP no es el proyecto fuente de Unity y no se convierte directamente en un PKG de PS4. No se deben redistribuir recursos extraídos del juego original sin autorización. La geometría de referencia del T800 mencionada en notas previas (batalla 5,42 m y vía delantera 2,45 m) es una referencia aproximada, no una licencia para copiar sus assets.
