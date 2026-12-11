@@ -91,6 +91,24 @@ void Software3D::box(Scene2D& target, Vec3 center, Vec3 size, Color color) {
         quad(target,v[faces[f][0]],v[faces[f][1]],v[faces[f][2]],v[faces[f][3]],shade[f]);
 }
 
+void Software3D::cylinderX(Scene2D& target, Vec3 center, float radius, float halfWidth, Color sideColor, Color capColor) {
+    const int segments = 16;
+    Vec3 left[segments], right[segments];
+    for (int i=0;i<segments;++i) {
+        const float angle = static_cast<float>(i) * 6.28318530718f / segments;
+        const float y = std::cos(angle) * radius;
+        const float z = std::sin(angle) * radius;
+        left[i] = {center.x-halfWidth, center.y+y, center.z+z};
+        right[i] = {center.x+halfWidth, center.y+y, center.z+z};
+    }
+    for (int i=0;i<segments;++i) {
+        const int n=(i+1)%segments;
+        quad(target,left[i],right[i],right[n],left[n],sideColor);
+        triangle(target,{center.x-halfWidth,center.y,center.z},left[n],left[i],capColor);
+        triangle(target,{center.x+halfWidth,center.y,center.z},right[i],right[n],capColor);
+    }
+}
+
 void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
     std::fill(depth_.begin(),depth_.end(),1.0e9f);
     target.DrawRectangle(0,0,width_*2,height_*2,{112,174,218});
@@ -132,12 +150,22 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
     box(target,{-1.29f,1.55f,3.45f},{0.12f,0.28f,0.18f},{235,220,170});
     box(target,{1.29f,1.55f,3.45f},{0.12f,0.28f,0.18f},{235,220,170});
 
-    // Trailer tandems and tractor steering/driven axles.
+    // Five axles with round tyres, metal rims and central hubs.
     const float axleZ[5]={-8.5f,-5.6f,-0.2f,1.5f,2.9f};
     for(int axle=0;axle<5;++axle) {
         for(int side=-1;side<=1;side+=2) {
-            box(target,{side*1.34f,0.58f,axleZ[axle]},{0.42f,1.05f,0.92f},{25,27,30});
-            box(target,{side*1.57f,0.58f,axleZ[axle]},{0.08f,0.48f,0.48f},{110,116,122});
+            const float x=side*1.43f;
+            const Vec3 wheelCenter={x,0.62f,axleZ[axle]};
+            cylinderX(target,wheelCenter,0.53f,0.24f,{22,24,27},{18,20,23});
+            const Vec3 rimCenter={x+side*0.205f,0.62f,axleZ[axle]};
+            cylinderX(target,rimCenter,0.285f,0.025f,{105,112,119},{145,151,157});
+            const Vec3 hubCenter={x+side*0.24f,0.62f,axleZ[axle]};
+            cylinderX(target,hubCenter,0.115f,0.035f,{65,72,80},{180,184,188});
+            for(int bolt=0;bolt<8;++bolt) {
+                const float a=static_cast<float>(bolt)*0.78539816339f;
+                box(target,{x+side*0.255f,0.62f+std::cos(a)*0.205f,axleZ[axle]+std::sin(a)*0.205f},
+                    {0.035f,0.065f,0.065f},{195,198,201});
+            }
         }
     }
 }
