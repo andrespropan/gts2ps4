@@ -46,6 +46,48 @@ jobs:
             --eboot "eboot.bin" --paid 0x3800000000000011
           test -s eboot.bin
           file eboot.bin
+      - name: Build installable PS4 PKG
+        run: |
+          set -euxo pipefail
+          TOOLS="$OO_PS4_TOOLCHAIN/bin/linux"
+          curl -fL --retry 3 "https://github.com/maxton/LibOrbisPkg/releases/download/v0.2/PkgTool.Core-linux-x64-0.2.231.zip" -o "$RUNNER_TEMP/pkgtool.zip"
+          mkdir -p "$TOOLS"
+          unzip -q "$RUNNER_TEMP/pkgtool.zip" -d "$TOOLS"
+          chmod +x "$TOOLS/PkgTool.Core" "$TOOLS/create-gp4"
+          STAGE="$RUNNER_TEMP/gts2-stage"
+          mkdir -p "$STAGE/sce_sys"
+          cp eboot.bin "$STAGE/eboot.bin"
+          python3 tools/make_icon.py
+          cp icon0.png "$STAGE/sce_sys/icon0.png"
+          cd "$STAGE"
+          CONTENT_ID="IV0000-GTS200001_00-GTS2PS4HOME00001"
+          "$TOOLS/PkgTool.Core" sfo_new sce_sys/param.sfo
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo APP_TYPE --type Integer --maxsize 4 --value 1
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo APP_VER --type Utf8 --maxsize 8 --value 01.00
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo ATTRIBUTE --type Integer --maxsize 4 --value 0
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo CATEGORY --type Utf8 --maxsize 4 --value gd
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo CONTENT_ID --type Utf8 --maxsize 48 --value "$CONTENT_ID"
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo DOWNLOAD_DATA_SIZE --type Integer --maxsize 4 --value 0
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo SYSTEM_VER --type Integer --maxsize 4 --value 0
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo TITLE --type Utf8 --maxsize 128 --value "GTS2 PS4 Prototype"
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo TITLE_ID --type Utf8 --maxsize 12 --value GTS200001
+          "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo VERSION --type Utf8 --maxsize 8 --value 01.00
+          "$TOOLS/create-gp4" -out pkg.gp4 --content-id="$CONTENT_ID" --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png"
+          "$TOOLS/PkgTool.Core" pkg_build pkg.gp4 .
+          PKG="$(find . -maxdepth 1 -type f -name '*.pkg' -print -quit)"
+          test -n "$PKG"
+          "$TOOLS/PkgTool.Core" pkg_validate "$PKG"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$PKG" "$GITHUB_WORKSPACE/dist/GTS2-PS4-prototype.pkg"
+          cp pkg.gp4 "$GITHUB_WORKSPACE/dist/pkg.gp4"
+          cp sce_sys/param.sfo "$GITHUB_WORKSPACE/dist/param.sfo"
+          cd "$GITHUB_WORKSPACE"
+          ls -lh dist
+      - name: Upload installable PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTS2-PS4-PKG
+          path: dist/*
       - name: Upload Orbis dashboard artifacts
         uses: actions/upload-artifact@v4
         with:
