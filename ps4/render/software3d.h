@@ -23,5 +23,7 @@ private:
     void cylinderX(Scene2D& target, Vec3 center, float radius, float halfWidth, Color sideColor, Color capColor);
     void cylinderX(Scene2D& target, Vec3 center, float radius, float width, Color color, int segments = 12);
     void wheel(Scene2D& target, float x, float y, float z);
+    void boxRotated(Scene2D& target, Vec3 center, Vec3 size, Color color, float yaw, float pivotZ);
+    Vec3 rotateTrailer(Vec3 point, float yaw, float pivotZ) const;
     void quad(Scene2D& target, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Color color);
 };
