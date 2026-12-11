@@ -61,6 +61,8 @@ bool Controller::R3Pressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON
 bool Controller::StartPressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_OPTIONS); }
 bool Controller::DpadUpPressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_UP); }
 bool Controller::DpadRightPressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_RIGHT); }
+bool Controller::DpadLeftHeld() const { return CheckButtonsHeld(ORBIS_PAD_BUTTON_LEFT); }
+bool Controller::DpadRightHeld() const { return CheckButtonsHeld(ORBIS_PAD_BUTTON_RIGHT); }
 bool Controller::DpadDownPressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_DOWN); }
 bool Controller::DpadLeftPressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_LEFT); }
 bool Controller::TouchpadPressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_TOUCH_PAD); }
