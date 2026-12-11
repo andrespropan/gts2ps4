@@ -64,6 +64,7 @@ int main() {
         drawBar(scene,1360,470,380,54,(t.engine_temp_c-20.0)/130.0,red);
         drawBar(scene,1360,580,380,54,t.damage,red);
         drawBar(scene,1360,700,380,54,t.fuel_l/300.0,green);
+        drawBar(scene,1360,770,380,34,std::abs(t.articulation_rad)/0.65,cyan);
 
         // Gear selection indicator: one bar per forward gear, amber neutral, red reverse.
         const Color gearColor = t.gear < 0 ? red : (t.gear == 0 ? orange : cyan);
