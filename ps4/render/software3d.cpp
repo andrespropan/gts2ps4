@@ -170,7 +170,7 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
 
     // Reconstructed 6x4 tractor and box trailer; dimensions remain approximate.
     box(target,{0.0f,1.18f,-3.55f},{2.15f,0.48f,8.5f},{39,46,54});
-    boxRotated(target,{0.0f,2.78f,-6.15f},{2.55f,3.30f,7.15f},{190,195,201},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+    boxRotated(target,{0.0f,2.78f,-6.15f},{2.55f,3.30f,7.15f},{190,195,201},-static_cast<float>(telemetry.articulation_rad),-2.35f);
     box(target,{0.0f,1.02f,0.25f},{2.42f,0.58f,4.15f},{45,52,61});
     box(target,{0.0f,2.22f,2.35f},{2.52f,2.42f,2.92f},{184,43,38});
     box(target,{0.0f,3.52f,2.38f},{2.50f,0.24f,2.82f},{151,31,29});
@@ -190,16 +190,16 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
     box(target,{1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
     box(target,{-1.05f,2.85f,0.55f},{0.16f,1.60f,0.18f},{72,76,81});
     box(target,{-1.05f,3.68f,0.55f},{0.22f,0.12f,0.24f},{40,44,48});
-    boxRotated(target,{0.0f,4.48f,-6.15f},{2.62f,0.12f,7.28f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
-    boxRotated(target,{0.0f,1.20f,-6.15f},{2.64f,0.14f,7.25f},{105,112,119},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+    boxRotated(target,{0.0f,4.48f,-6.15f},{2.62f,0.12f,7.28f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35f);
+    boxRotated(target,{0.0f,1.20f,-6.15f},{2.64f,0.14f,7.25f},{105,112,119},-static_cast<float>(telemetry.articulation_rad),-2.35f);
     for(int rib=0;rib<13;++rib) {
         const float z=-9.48f+rib*0.55f;
-        boxRotated(target,{-1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
-        boxRotated(target,{1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+        boxRotated(target,{-1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35f);
+        boxRotated(target,{1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35f);
     }
-    boxRotated(target,{0.0f,2.78f,-9.78f},{2.48f,3.05f,0.10f},{166,172,178},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
-    boxRotated(target,{-0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
-    boxRotated(target,{0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+    boxRotated(target,{0.0f,2.78f,-9.78f},{2.48f,3.05f,0.10f},{166,172,178},-static_cast<float>(telemetry.articulation_rad),-2.35f);
+    boxRotated(target,{-0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107},-static_cast<float>(telemetry.articulation_rad),-2.35f);
+    boxRotated(target,{0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107},-static_cast<float>(telemetry.articulation_rad),-2.35f);
     box(target,{-1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
     box(target,{1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
     const float wheelZ[5]={-8.55f,-6.05f,-0.25f,1.15f,2.55f};
