@@ -1,6 +1,7 @@
 #include <time.h>
 #include "../src/vehicle.hpp"
 #include "render/graphics.h"
+#include "render/software3d.h"
 #include "controller.h"
 #include <sstream>
 #include <unistd.h>
@@ -30,6 +31,7 @@ int main() {
     Scene2D scene(1920,1080,4);
     if (!scene.Init(0xC000000,2)) for (;;) usleep(1000000);
     scene.SetActiveFrameBuffer(0);
+    Software3D world(650,540);
     bool engineOn = true;
     int frame=0;
 
@@ -52,29 +54,26 @@ int main() {
         const Color green={65,205,130}, orange={235,155,55}, white={225,232,240};
         const Color red={220,65,70};
         scene.FrameBufferFill(bg);
-        scene.DrawRectangle(0,0,1920,14,cyan);
-        scene.DrawRectangle(120,100,1680,880,panel);
-        scene.DrawRectangle(820,220,280,470,{18,25,35});
-        for(int y=240;y<660;y+=100) scene.DrawRectangle(955,y,10,52,white);
+        world.Render(scene,t);
 
-        double speedNorm=std::abs(t.speed_mps)*3.6/120.0;
-        double rpmNorm=(t.rpm-650.0)/1950.0;
-        drawBar(scene,220,250,500,64,speedNorm,green);
-        drawBar(scene,220,365,500,64,rpmNorm,orange);
-        drawBar(scene,220,520,500,48,(t.engine_temp_c-20.0)/130.0,red);
-        drawBar(scene,220,625,500,48,t.damage,red);
+        // Telemetry panel overlay.
+        scene.DrawRectangle(1300,90,500,900,panel);
+        scene.DrawRectangle(1300,90,500,12,cyan);
+        drawBar(scene,1360,220,380,68,std::abs(t.speed_mps)*3.6/120.0,green);
+        drawBar(scene,1360,340,380,68,(t.rpm-650.0)/1950.0,orange);
+        drawBar(scene,1360,470,380,54,(t.engine_temp_c-20.0)/130.0,red);
+        drawBar(scene,1360,580,380,54,t.damage,red);
+        drawBar(scene,1360,700,380,54,t.fuel_l/300.0,green);
 
-        scene.DrawRectangle(1240,250,400,300,{16,25,37});
+        // Gear selection indicator: one bar per forward gear, amber neutral, red reverse.
         const Color gearColor = t.gear < 0 ? red : (t.gear == 0 ? orange : cyan);
-        int gearBars = t.gear < 0 ? 1 : (t.gear == 0 ? 0 : t.gear);
+        const int gearBars = t.gear < 0 ? 1 : (t.gear == 0 ? 0 : t.gear);
         for(int i=0;i<gearBars && i<8;++i)
-            scene.DrawRectangle(1280+i*38,360,25,100,gearColor);
-        if (t.gear < 0) scene.DrawRectangle(1280,480,25,18,red);
-        if (t.gear == 0) scene.DrawRectangle(1280,480,25,18,orange);
-
-        drawBar(scene,1240,610,400,46,t.fuel_l/300.0,green);
-        scene.DrawRectangle(1240,710,400,8,white);
-        scene.DrawRectangle(1240,710,static_cast<int>(400.0*(engineOn?1.0:0.0)),8,engineOn?green:red);
+            scene.DrawRectangle(1370+i*43,830,30,70,gearColor);
+        if (t.gear < 0) scene.DrawRectangle(1370,920,30,18,red);
+        if (t.gear == 0) scene.DrawRectangle(1370,920,30,18,orange);
+        scene.DrawRectangle(1360,960,380,8,white);
+        scene.DrawRectangle(1360,960,static_cast<int>(380.0*(engineOn?1.0:0.0)),8,engineOn?green:red);
 
         scene.SubmitFlip(frame);
         scene.FrameWait(frame);
