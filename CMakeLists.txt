@@ -11,3 +11,7 @@ add_executable(gts2_tests tests/test_vehicle.cpp)
 target_link_libraries(gts2_tests PRIVATE gts2_core)
 enable_testing()
 add_test(NAME core_invariants COMMAND gts2_tests)
+
+add_executable(gts2_career_tests tests/test_career.cpp)
+target_include_directories(gts2_career_tests PRIVATE src)
+add_test(NAME career_economy COMMAND gts2_career_tests)
