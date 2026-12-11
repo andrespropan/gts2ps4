@@ -52,7 +52,6 @@ class Scene2D
 
 public:
 	Scene2D(int w, int h, int pixelDepth);
-	~Scene2D();
 	
 	bool Init(size_t memSize, int numFrameBuffers);
 	
