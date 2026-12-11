@@ -18,17 +18,15 @@ jobs:
           curl -fL --retry 3 "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz" -o "$RUNNER_TEMP/openorbis.tar.gz"
           echo "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526  $RUNNER_TEMP/openorbis.tar.gz" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/openorbis"
-          # The release archive has its SDK files at the archive root.
           tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis"
-          echo "OpenOrbis SDK root:"
-          find "$RUNNER_TEMP/openorbis" -maxdepth 3 -type f | head -60
-          test -f "$RUNNER_TEMP/openorbis/link.x"
-          test -f "$RUNNER_TEMP/openorbis/lib/crt1.o"
-          test -f "$RUNNER_TEMP/openorbis/bin/linux/create-fself"
-          chmod +x "$RUNNER_TEMP/openorbis/bin/linux/create-fself"
+          export OO_PS4_TOOLCHAIN="$RUNNER_TEMP/openorbis/OpenOrbis/PS4Toolchain"
+          echo "OpenOrbis SDK root: $OO_PS4_TOOLCHAIN"
+          test -f "$OO_PS4_TOOLCHAIN/link.x"
+          test -f "$OO_PS4_TOOLCHAIN/lib/crt1.o"
+          test -f "$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
+          chmod +x "$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
+          echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN" >> "$GITHUB_ENV"
       - name: Compile and link Orbis ELF
-        env:
-          OO_PS4_TOOLCHAIN: ${{ runner.temp }}/openorbis
         run: |
           clang++-18 --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c \
             -isysroot "$OO_PS4_TOOLCHAIN" \
@@ -40,8 +38,6 @@ jobs:
             "$OO_PS4_TOOLCHAIN/lib/crt1.o" -o gts2_boot_probe.elf
           file gts2_boot_probe.elf
       - name: Convert ELF to PS4 EBOOT
-        env:
-          OO_PS4_TOOLCHAIN: ${{ runner.temp }}/openorbis
         run: |
           "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" \
             -in=gts2_boot_probe.elf -out=gts2_boot_probe.oelf \
