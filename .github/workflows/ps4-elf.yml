@@ -18,10 +18,14 @@ jobs:
           curl -fL --retry 3 "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz" -o "$RUNNER_TEMP/openorbis.tar.gz"
           echo "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526  $RUNNER_TEMP/openorbis.tar.gz" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/openorbis"
-          tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis" --strip-components=1
+          # The release archive has its SDK files at the archive root.
+          tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis"
+          echo "OpenOrbis SDK root:"
+          find "$RUNNER_TEMP/openorbis" -maxdepth 3 -type f | head -60
           test -f "$RUNNER_TEMP/openorbis/link.x"
           test -f "$RUNNER_TEMP/openorbis/lib/crt1.o"
-          test -x "$RUNNER_TEMP/openorbis/bin/linux/create-fself"
+          test -f "$RUNNER_TEMP/openorbis/bin/linux/create-fself"
+          chmod +x "$RUNNER_TEMP/openorbis/bin/linux/create-fself"
       - name: Compile and link Orbis ELF
         env:
           OO_PS4_TOOLCHAIN: ${{ runner.temp }}/openorbis
