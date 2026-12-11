@@ -12,9 +12,11 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Pruebas automatizadas del núcleo en CI.
 - [x] Pipeline OpenOrbis que genera ELF/SELF y PKG de prueba.
 - [x] Lectura DualShock 4 con detección de pulsación y controles sostenidos.
-- [x] Renderizador 3D por software: perspectiva, profundidad, camión tractor/remolque procedural y carretera de pruebas.
+- [x] Renderizador 3D por software: perspectiva, profundidad, carretera y geometría procedural.
+- [x] Ruedas cilíndricas con llantas, bujes y pernos; parrilla, luces, espejos y paneles laterales del remolque.
+- [x] Articulación básica del remolque en la física y lectura visual de su ángulo en el HUD.
 - [ ] Validación del paquete en una PS4 física.
-- [ ] Modelos 3D detallados, texturas, sombras y cabina interior.
+- [ ] Modelos 3D fieles al original, texturas, sombras, ruedas con rotación y cabina interior.
 - [ ] Suspensión, colisiones, tráfico, mapas y carreteras variadas.
 - [ ] Audio, menús completos, garaje, economía y guardado.
 
