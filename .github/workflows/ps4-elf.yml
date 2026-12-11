@@ -55,8 +55,10 @@ jobs:
           unzip -q "$RUNNER_TEMP/pkgtool.zip" -d "$TOOLS"
           chmod +x "$TOOLS/PkgTool.Core" "$TOOLS/create-gp4"
           STAGE="$RUNNER_TEMP/gts2-stage"
-          mkdir -p "$STAGE/sce_sys"
+          mkdir -p "$STAGE/sce_sys/about" "$STAGE/sce_module"
           cp eboot.bin "$STAGE/eboot.bin"
+          cp "$OO_PS4_TOOLCHAIN/samples/piglet/sce_module/"*.prx "$STAGE/sce_module/"
+          cp "$OO_PS4_TOOLCHAIN/samples/piglet/sce_sys/about/right.sprx" "$STAGE/sce_sys/about/"
           python3 tools/make_icon.py
           cp icon0.png "$STAGE/sce_sys/icon0.png"
           cd "$STAGE"
@@ -72,7 +74,7 @@ jobs:
           "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo TITLE --type Utf8 --maxsize 128 --value "GTS2 PS4 Prototype"
           "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo TITLE_ID --type Utf8 --maxsize 12 --value GTS200001
           "$TOOLS/PkgTool.Core" sfo_setentry sce_sys/param.sfo VERSION --type Utf8 --maxsize 8 --value 01.00
-          "$TOOLS/create-gp4" -out pkg.gp4 --content-id="$CONTENT_ID" --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png"
+          "$TOOLS/create-gp4" -out pkg.gp4 --content-id="$CONTENT_ID" --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx"
           "$TOOLS/PkgTool.Core" pkg_build pkg.gp4 .
           PKG="$(find . -maxdepth 1 -type f -name '*.pkg' -print -quit)"
           test -n "$PKG"
