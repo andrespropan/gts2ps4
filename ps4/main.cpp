@@ -44,7 +44,7 @@ int main() {
         input.throttle = pad.R2Pressed()?0.85:0.0;
         input.brake = pad.L2Pressed()?0.85:0.0;
         input.handbrake = pad.L1Held();
-        input.steering = pad.DpadLeftPressed()?-0.65:(pad.DpadRightPressed()?0.65:0.0);
+        input.steering = pad.DpadLeftHeld()?-0.65:(pad.DpadRightHeld()?0.65:0.0);
         truck.step(input,1.0/60.0);
 
         const gts2::Telemetry& t=truck.telemetry();
