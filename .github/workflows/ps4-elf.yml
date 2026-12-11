@@ -35,8 +35,8 @@ jobs:
       - name: Link Orbis ELF
         run: |
           ld.lld-18 -m elf_x86_64 -pie --script "$OO_PS4_TOOLCHAIN/link.x" --eh-frame-hdr \
-            -L"$OO_PS4_TOOLCHAIN/lib" vehicle.o graphics.o main.o \
-            -lc -lkernel -lc++ -lc++abi -lunwind -lSceVideoOut \
+            -L"$OO_PS4_TOOLCHAIN/lib" vehicle.o graphics.o controller.o main.o \
+            -lc -lkernel -lc++ -lc++abi -lunwind -lSceVideoOut -lScePad -lSceUserService \
             "$OO_PS4_TOOLCHAIN/lib/crt1.o" -o gts2_dashboard.elf
           file gts2_dashboard.elf
       - name: Convert ELF to PS4 EBOOT
