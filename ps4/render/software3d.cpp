@@ -149,6 +149,26 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
     box(target,{0.0f,2.55f,3.88f},{1.95f,1.0f,0.08f},{94,157,183}); // windshield
     box(target,{-1.29f,1.55f,3.45f},{0.12f,0.28f,0.18f},{235,220,170});
     box(target,{1.29f,1.55f,3.45f},{0.12f,0.28f,0.18f},{235,220,170});
+    // Cab glazing, grille, bumper, mirrors, steps and trailer reinforcement.
+    box(target,{-1.22f,2.62f,2.62f},{0.07f,0.92f,1.35f},{75,125,151});
+    box(target,{1.22f,2.62f,2.62f},{0.07f,0.92f,1.35f},{75,125,151});
+    box(target,{0.0f,1.82f,3.90f},{1.55f,0.48f,0.12f},{65,70,75});
+    box(target,{0.0f,1.52f,3.98f},{2.45f,0.22f,0.35f},{110,116,122});
+    box(target,{-0.82f,2.05f,4.00f},{0.38f,0.22f,0.12f},{238,220,155});
+    box(target,{0.82f,2.05f,4.00f},{0.38f,0.22f,0.12f},{238,220,155});
+    box(target,{-1.48f,2.85f,3.15f},{0.42f,0.08f,0.72f},{45,48,52});
+    box(target,{1.48f,2.85f,3.15f},{0.42f,0.08f,0.72f},{45,48,52});
+    box(target,{-1.60f,2.82f,3.42f},{0.08f,0.62f,0.08f},{55,58,62});
+    box(target,{1.60f,2.82f,3.42f},{0.08f,0.62f,0.08f},{55,58,62});
+    box(target,{-1.16f,1.12f,2.85f},{0.12f,0.18f,0.72f},{125,130,135});
+    box(target,{1.16f,1.12f,2.85f},{0.12f,0.18f,0.72f},{125,130,135});
+    box(target,{-1.16f,2.05f,1.55f},{0.16f,1.55f,0.16f},{65,68,72});
+    for(int rib=0;rib<9;++rib) {
+        const float y=1.35f+static_cast<float>(rib)*0.34f;
+        box(target,{0.0f,y,-9.72f},{2.42f,0.035f,0.035f},{145,150,155});
+    }
+    box(target,{-0.62f,2.75f,-9.78f},{0.045f,2.75f,0.06f},{105,110,115});
+    box(target,{0.62f,2.75f,-9.78f},{0.045f,2.75f,0.06f},{105,110,115});
 
     // Five axles with round tyres, metal rims and central hubs.
     const float axleZ[5]={-8.5f,-5.6f,-0.2f,1.5f,2.9f};
