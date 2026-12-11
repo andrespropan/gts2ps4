@@ -53,7 +53,7 @@ jobs:
           TOOLS="$OO_PS4_TOOLCHAIN/bin/linux"
           curl -fL --retry 3 "https://github.com/maxton/LibOrbisPkg/releases/download/v0.2/PkgTool.Core-linux-x64-0.2.231.zip" -o "$RUNNER_TEMP/pkgtool.zip"
           mkdir -p "$TOOLS"
-          unzip -q "$RUNNER_TEMP/pkgtool.zip" -d "$TOOLS"
+          unzip -oq "$RUNNER_TEMP/pkgtool.zip" -d "$TOOLS"
           chmod +x "$TOOLS/PkgTool.Core" "$TOOLS/create-gp4"
           STAGE="$RUNNER_TEMP/gts2-stage"
           mkdir -p "$STAGE/sce_sys/about" "$STAGE/sce_module"
