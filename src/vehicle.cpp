@@ -1,3 +1,4 @@
+#include <time.h>
 #include "vehicle.hpp"
 #include <algorithm>
 #include <cmath>
