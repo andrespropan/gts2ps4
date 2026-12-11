@@ -10,12 +10,13 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Límite de tracción, dirección cinemática, posición y odómetro.
 - [x] Consumo de combustible, temperatura, daño experimental, repostaje y reparación.
 - [x] Pruebas automatizadas del núcleo en CI.
-- [x] Pipeline OpenOrbis para generar ELF/SELF y PKG de prueba.
-- [x] Lectura de mando DualShock 4 con detección de pulsación y controles sostenidos.
+- [x] Pipeline OpenOrbis que genera ELF/SELF y PKG de prueba.
+- [x] Lectura DualShock 4 con detección de pulsación y controles sostenidos.
+- [x] Renderizador 3D por software: perspectiva, profundidad, camión tractor/remolque procedural y carretera de pruebas.
 - [ ] Validación del paquete en una PS4 física.
-- [ ] Renderizador 3D con cámara y modelo de camión.
-- [ ] Patio de pruebas, carretera, colisiones y suspensión.
-- [ ] Cabina, audio, menús, garaje, economía y guardado.
+- [ ] Modelos 3D detallados, texturas, sombras y cabina interior.
+- [ ] Suspensión, colisiones, tráfico, mapas y carreteras variadas.
+- [ ] Audio, menús completos, garaje, economía y guardado.
 
 ## Controles actuales del prototipo
 
@@ -37,7 +38,7 @@ ctest --test-dir build --output-on-failure
 
 ## Compilación PS4
 
-El workflow `.github/workflows/ps4-elf.yml` usa OpenOrbis para compilar el ejecutable nativo y generar un PKG de prototipo. Que el workflow termine correctamente no demuestra compatibilidad en hardware: falta instalarlo y probarlo en una PS4 real.
+El workflow `.github/workflows/ps4-elf.yml` usa OpenOrbis para compilar el ejecutable nativo y generar un PKG de prototipo. El renderizador 3D actual dibuja geometría procedural mediante rasterización por CPU; no usa todavía un motor GPU ni assets originales. Que el workflow termine correctamente no demuestra compatibilidad en hardware: falta instalarlo y probarlo en una PS4 real.
 
 ## Límite técnico
 
