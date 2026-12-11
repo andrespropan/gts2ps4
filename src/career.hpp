@@ -65,7 +65,7 @@ struct Career {
     double progress() const {
         return job_active && job_distance_m > 0.0
             ? std::clamp(job_progress_m / job_distance_m, 0.0, 1.0)
-            : (job_active ? 0.0 : 1.0);
+            : 0.0;
     }
 
 private:
