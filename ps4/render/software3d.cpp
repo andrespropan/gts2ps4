@@ -24,8 +24,8 @@ float edge(float ax,float ay,float bx,float by,float px,float py) {
 
 Software3D::Software3D(int width, int height)
     : width_(width), height_(height), depth_(static_cast<size_t>(width)*height, 1.0e9f) {
-    camera_ = {0.0f, 6.4f, -18.0f};
-    forward_ = normalize3(sub3({0.0f,1.7f,2.0f},camera_));
+    camera_ = {5.5f, 7.0f, -18.0f};
+    forward_ = normalize3(sub3({0.0f,1.7f,1.0f},camera_));
     right_ = normalize3(cross3(forward_,{0.0f,1.0f,0.0f}));
     up_ = normalize3(cross3(right_,forward_));
 }
@@ -92,24 +92,34 @@ void Software3D::box(Scene2D& target, Vec3 center, Vec3 size, Color color) {
 }
 
 void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
-    (void)telemetry;
     std::fill(depth_.begin(),depth_.end(),1.0e9f);
     target.DrawRectangle(0,0,width_*2,height_*2,{112,174,218});
+    const float c=static_cast<float>(std::cos(telemetry.yaw));
+    const float s=static_cast<float>(std::sin(telemetry.yaw));
+    const auto roadPoint=[&](float x,float y,float z) -> Vec3 {
+        const float dx=x-static_cast<float>(telemetry.x);
+        const float dz=z-static_cast<float>(telemetry.z);
+        return {c*dx-s*dz,y,s*dx+c*dz};
+    };
 
-    // Flat test ground and a two-lane paved proving road.
-    quad(target,{-90.0f,-0.05f,-40.0f},{90.0f,-0.05f,-40.0f},
-         {90.0f,-0.05f,180.0f},{-90.0f,-0.05f,180.0f},{74,119,70});
-    quad(target,{-7.0f,0.0f,-40.0f},{7.0f,0.0f,-40.0f},
-         {7.0f,0.0f,180.0f},{-7.0f,0.0f,180.0f},{55,59,64});
-    for(int z=-20;z<100;z+=12) {
-        quad(target,{-0.12f,0.025f,static_cast<float>(z)},
-             {0.12f,0.025f,static_cast<float>(z)},
-             {0.12f,0.025f,static_cast<float>(z+6)},
-             {-0.12f,0.025f,static_cast<float>(z+6)},{232,222,170});
+    // A static proving road is transformed around the moving truck, so it scrolls and turns with telemetry.
+    const float nearZ=static_cast<float>(telemetry.z)-40.0f;
+    const float farZ=static_cast<float>(telemetry.z)+180.0f;
+    quad(target,roadPoint(-90.0f,-0.05f,nearZ),roadPoint(90.0f,-0.05f,nearZ),
+         roadPoint(90.0f,-0.05f,farZ),roadPoint(-90.0f,-0.05f,farZ),{74,119,70});
+    quad(target,roadPoint(-7.0f,0.0f,nearZ),roadPoint(7.0f,0.0f,nearZ),
+         roadPoint(7.0f,0.0f,farZ),roadPoint(-7.0f,0.0f,farZ),{55,59,64});
+    const int firstStripe=static_cast<int>(std::floor((telemetry.z-24.0)/12.0))*12;
+    for(int z=firstStripe;z<telemetry.z+130.0;z+=12) {
+        quad(target,roadPoint(-0.12f,0.025f,static_cast<float>(z)),
+             roadPoint(0.12f,0.025f,static_cast<float>(z)),
+             roadPoint(0.12f,0.025f,static_cast<float>(z+6)),
+             roadPoint(-0.12f,0.025f,static_cast<float>(z+6)),{232,222,170});
     }
-    for(int z=-20;z<90;z+=18) {
-        box(target,{-7.8f,0.35f,static_cast<float>(z)},{0.45f,0.7f,0.45f},{185,190,195});
-        box(target,{7.8f,0.35f,static_cast<float>(z)},{0.45f,0.7f,0.45f},{185,190,195});
+    const int firstBarrier=static_cast<int>(std::floor((telemetry.z-30.0)/18.0))*18;
+    for(int z=firstBarrier;z<telemetry.z+120.0;z+=18) {
+        box(target,roadPoint(-7.8f,0.35f,static_cast<float>(z)),{0.45f,0.7f,0.45f},{185,190,195});
+        box(target,roadPoint(7.8f,0.35f,static_cast<float>(z)),{0.45f,0.7f,0.45f},{185,190,195});
     }
 
     // Reconstructed generic 6x4 tractor with a box trailer; all dimensions are approximate.
