@@ -1,10 +1,12 @@
 #include <time.h>
 #include "../src/vehicle.hpp"
+#include "../src/career.hpp"
 #include "render/graphics.h"
 #include "render/software3d.h"
 #include "controller.h"
 #include <sstream>
 #include <unistd.h>
+#include <cstdio>
 
 std::stringstream debugLogStream;
 
@@ -20,6 +22,8 @@ static void drawBar(Scene2D& scene, int x, int y, int width, int height, double 
 
 int main() {
     gts2::Vehicle truck;
+    gts2::Career career;
+    // Best-effort local save: missing save file starts a fresh career.\n    FILE* save = std::fopen("/data/gts2ps4_save.txt", "r");\n    if (save) { std::fscanf(save, "%lf %d", &career.money, &career.deliveries); std::fclose(save); }
     Controller pad;
     if (!pad.Init(-1)) for (;;) usleep(1000000);
 
@@ -39,7 +43,7 @@ int main() {
         pad.Update();
         if (pad.DpadUpPressed() && input.gear < 8) ++input.gear;
         if (pad.DpadDownPressed() && input.gear > -1) --input.gear;
-        if (pad.CirclePressed()) engineOn = !engineOn;
+        if (pad.CirclePressed()) engineOn = !engineOn;\n        if (pad.XPressed() && !career.job_active) career.startDelivery(truck.telemetry().odometer_m, truck.telemetry().damage);\n        if (pad.TrianglePressed()) { double fuel = truck.telemetry().fuel_l; if (career.refuel(fuel, 300.0, 20.0)) truck.refuel(20.0); }\n        if (pad.SquarePressed()) { double damage = truck.telemetry().damage; if (career.repair(damage, 0.25)) truck.repair(0.25); }
 
         input.engine_on = engineOn;
         input.clutch = false;
@@ -49,7 +53,7 @@ int main() {
         input.steering = pad.DpadLeftHeld()?-0.65:(pad.DpadRightHeld()?0.65:0.0);
         truck.step(input,1.0/60.0);
 
-        const gts2::Telemetry& t=truck.telemetry();
+        const gts2::Telemetry& t=truck.telemetry();\n        const bool delivered = career.update(t.odometer_m, t.damage);\n        if (delivered || pad.TrianglePressed() || pad.SquarePressed()) { FILE* out = std::fopen("/data/gts2ps4_save.txt", "w"); if (out) { std::fprintf(out, "%.2f %d\\n", career.money, career.deliveries); std::fclose(out); } }
         const Color bg={12,18,28}, panel={27,38,54}, cyan={32,190,220};
         const Color green={65,205,130}, orange={235,155,55}, white={225,232,240};
         const Color red={220,65,70};
@@ -64,7 +68,7 @@ int main() {
         drawBar(scene,1360,470,380,54,(t.engine_temp_c-20.0)/130.0,red);
         drawBar(scene,1360,580,380,54,t.damage,red);
         drawBar(scene,1360,700,380,54,t.fuel_l/300.0,green);
-        drawBar(scene,1360,770,380,34,std::abs(t.articulation_rad)/0.65,cyan);
+        drawBar(scene,1360,770,380,34,std::abs(t.articulation_rad)/0.65,cyan);\n        drawBar(scene,1360,870,380,34,career.job_active?career.progress():1.0,career.job_active?orange:green);\n        drawBar(scene,1360,920,380,24,career.money/100000.0,green);
 
         // Gear selection indicator: one bar per forward gear, amber neutral, red reverse.
         const Color gearColor = t.gear < 0 ? red : (t.gear == 0 ? orange : cyan);
