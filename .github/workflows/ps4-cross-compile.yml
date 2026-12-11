@@ -1,0 +1,25 @@
+name: PS4 target compile probe
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  ps4-target:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 llvm-18
+      - name: Compile freestanding PS4-target object
+        run: |
+          clang++-18 --target=x86_64-scei-ps4 -ffreestanding -fno-exceptions -fno-rtti -c src/ps4_probe.cpp -o ps4_probe.o
+          llvm-readobj-18 --file-headers ps4_probe.o
+          llvm-readobj-18 --file-headers ps4_probe.o | grep -q 'Machine: EM_X86_64'
+      - name: Upload probe object
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps4-target-probe-object
+          path: ps4_probe.o
