@@ -1,34 +1,30 @@
-# GTS2 for PS4 — Estado del port
+# GTS2 for PS4 — estado del proyecto
 
-## Estado verificado
+## Lo que existe y está verificado
+- Núcleo C++ de dinámica vehicular con pruebas automatizadas de host.
+- Pipeline GitHub Actions que compila y empaqueta un prototipo Orbis/PKG.
+- Renderizado actual de PS4: tablero 2D experimental, no un mundo 3D.
+- Controles DualShock 4 en etapa inicial; no verificados en hardware real.
 
-- [x] Repositorio GitHub conectado y escritura habilitada.
-- [x] Núcleo C++ mínimo de dinámica vehicular incorporado.
-- [x] CI de host con compilación y pruebas aprobadas.
-- [x] Objeto de prueba para arquitectura x86-64/FreeBSD emitido.
-- [x] Primer ELF Orbis enlazado y convertido a `EBOOT.BIN` mediante OpenOrbis.
-- [x] Artefacto de la prueba de arranque descargado e inspeccionado: contiene ELF, OELF y EBOOT.
-- [ ] Probar el EBOOT en una PS4 real con GoldHEN.
-- [ ] Enlazar y ejecutar el núcleo C++ de dinámica vehicular en el EBOOT (workflow actualizado; validación en curso).
-- [ ] Generar GP4 y PKG instalable.
-- [ ] Renderizador 3D, mundo, camiones, controles DualShock 4, audio, menús y guardado.
+## Sistemas del vehículo en desarrollo
+- [x] Aceleración, resistencia aerodinámica y rodadura.
+- [x] Transmisión manual de 8 marchas, neutro y reversa.
+- [x] Curva de par aproximada y acoplamiento de embrague simplificado.
+- [x] Frenado, freno de estacionamiento y límite de tracción.
+- [x] Dirección cinemática, odómetro y posición.
+- [x] Consumo de combustible y operación de repostaje.
+- [x] Temperatura de motor y variable de daño experimental.
+- [ ] Suspensión independiente por eje y transferencia de carga.
+- [ ] Diferenciales, bloqueo, caja alta/baja y relación de ejes seleccionable.
+- [ ] Desgaste de neumáticos, daños por colisión y mantenimiento persistente.
 
-## Qué se logró con OpenOrbis
+## Próximas etapas
+1. Validar cada cambio del núcleo con CI.
+2. Sustituir el tablero 2D por una escena 3D nativa con cámara y geometría de camión.
+3. Añadir patio de pruebas, carretera, límites y colisiones.
+4. Integrar cabina, instrumentos, audio y menús.
+5. Añadir garaje, economía, combustible, reparaciones y guardado.
+6. Optimizar, empaquetar y probar en una PS4 real.
 
-La ejecución de GitHub Actions `48876717419` terminó con éxito. El artefacto `gts2-orbis-boot-probe` contiene:
-
-- `gts2_boot_probe.elf` — ELF x86-64 enlazado.
-- `gts2_boot_probe.oelf` — ELF en formato Orbis.
-- `eboot.bin` — EBOOT generado por `create-fself`.
-
-El archivo EBOOT mide 69.456 bytes. Es un programa nativo mínimo que imprime un mensaje y queda en espera; **no es GTS2 y todavía no se ha probado en una consola**. Esta evidencia confirma que la cadena de herramientas puede producir un EBOOT, no que el juego esté portado.
-
-## Núcleo de simulación
-
-`src/vehicle.cpp` implementa una simulación experimental de aceleración, frenado, RPM, giro y consumo. Sus parámetros de masa, par, relaciones de transmisión, resistencia y adherencia son aproximados; no son datos internos verificados del juego.
-
-La geometría de referencia del T800 (distancia entre ejes 5,42 m; vía delantera 2,45 m; configuración de 6 ruedas/3 ejes) procede del análisis previo de prefabs. El prototipo no carga las mallas ni los prefabs originales.
-
-## Límite técnico
-
-El XAPK Android ARM64/Unity IL2CPP no se convierte directamente en un PKG de PS4. Hace falta reconstruir una aplicación nativa y adaptar o recrear los sistemas y recursos. El EBOOT de prueba no incluye el juego original, su motor Unity, sus mapas, sus modelos ni sus menús.
+## Límites
+Este repositorio es una recreación independiente inspirada en sistemas de Grand Truck Simulator 2. No contiene el código fuente original ni sus recursos Unity. El XAPK Android compilado no se convierte directamente a PS4. Los parámetros físicos actuales son aproximaciones y no equivalen a datos internos confirmados del juego. Un PKG generado por CI no demuestra compatibilidad real hasta probarlo en una consola.
