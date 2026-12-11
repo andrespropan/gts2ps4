@@ -21,6 +21,28 @@ static void drawBar(Scene2D& scene, int x, int y, int width, int height, double 
     if (w > 0) scene.DrawRectangle(x+4,y+4,w,height-8,fill);
 }
 
+static void drawDigit(Scene2D& scene, int x, int y, int digit, int scale, Color color) {
+    static const unsigned char masks[10] = {0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f};
+    if (digit < 0 || digit > 9) return;
+    const int t=4*scale, w=22*scale, h=38*scale;
+    const unsigned char m=masks[digit];
+    if(m&0x01) scene.DrawRectangle(x+t,y,w, t,color);
+    if(m&0x02) scene.DrawRectangle(x+w+t,y+t,t,h/2-t,color);
+    if(m&0x04) scene.DrawRectangle(x+w+t,y+h/2,t,h/2-t,color);
+    if(m&0x08) scene.DrawRectangle(x+t,y+h,w,t,color);
+    if(m&0x10) scene.DrawRectangle(x,y+h/2,t,h/2-t,color);
+    if(m&0x20) scene.DrawRectangle(x,y+t,t,h/2-t,color);
+    if(m&0x40) scene.DrawRectangle(x+t,y+h/2-t/2,w,t,color);
+}
+
+static void drawNumber(Scene2D& scene, int x, int y, unsigned value, int digits, int scale, Color color) {
+    const int advance=34*scale;
+    for(int i=digits-1;i>=0;--i) {
+        drawDigit(scene,x+i*advance,y,static_cast<int>(value%10),scale,color);
+        value/=10;
+    }
+}
+
 static void saveCareer(const gts2::Career& career) {
     FILE* out = std::fopen("/data/gts2ps4_save.txt", "w");
     if (!out) return;
@@ -103,7 +125,9 @@ int main() {
         // Instrument and career panel. Labels are represented by fixed visual gauges.
         scene.DrawRectangle(1300,90,500,970,panel);
         scene.DrawRectangle(1300,90,500,12,cyan);
+        drawNumber(scene,1360,155,static_cast<unsigned>(std::abs(t.speed_mps)*3.6),3,1,white);
         drawBar(scene,1360,220,380,68,std::abs(t.speed_mps)*3.6/120.0,green);
+        drawNumber(scene,1360,275,static_cast<unsigned>(t.rpm),4,1,white);
         drawBar(scene,1360,340,380,68,(t.rpm-650.0)/1950.0,orange);
         drawBar(scene,1360,470,380,54,(t.engine_temp_c-20.0)/130.0,red);
         drawBar(scene,1360,580,380,54,t.damage,red);
@@ -118,9 +142,10 @@ int main() {
         if (t.gear == 0) scene.DrawRectangle(1360,895,30,14,orange);
 
         drawBar(scene,1360,925,380,34,career.job_active?career.progress():1.0,career.job_active?orange:green);
-        drawBar(scene,1360,975,380,24,career.money/100000.0,green);
-        scene.DrawRectangle(1360,1025,380,8,white);
-        scene.DrawRectangle(1360,1025,static_cast<int>(380.0*(engineOn?1.0:0.0)),8,engineOn?green:red);
+        drawNumber(scene,1360,975,static_cast<unsigned>(career.money),6,1,white);
+        drawBar(scene,1360,1015,380,18,career.money/100000.0,green);
+        scene.DrawRectangle(1360,1045,380,8,white);
+        scene.DrawRectangle(1360,1045,static_cast<int>(380.0*(engineOn?1.0:0.0)),8,engineOn?green:red);
 
         scene.SubmitFlip(frame);
         scene.FrameWait(frame);
