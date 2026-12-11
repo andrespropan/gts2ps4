@@ -33,6 +33,8 @@ public:
     bool StartPressed() const;
     bool DpadUpPressed() const;
     bool DpadRightPressed() const;
+    bool DpadLeftHeld() const;
+    bool DpadRightHeld() const;
     bool DpadDownPressed() const;
     bool DpadLeftPressed() const;
     bool TouchpadPressed() const;
