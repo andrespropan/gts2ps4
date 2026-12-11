@@ -1,0 +1,54 @@
+name: OpenOrbis ELF and SELF build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build-orbis:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host LLVM and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 llvm-18 make
+      - name: Download pinned OpenOrbis toolchain
+        run: |
+          curl -fL --retry 3 "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz" -o "$RUNNER_TEMP/openorbis.tar.gz"
+          echo "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526  $RUNNER_TEMP/openorbis.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/openorbis"
+          tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis" --strip-components=1
+          test -f "$RUNNER_TEMP/openorbis/link.x"
+          test -f "$RUNNER_TEMP/openorbis/lib/crt1.o"
+          test -x "$RUNNER_TEMP/openorbis/bin/linux/create-fself"
+      - name: Compile and link Orbis ELF
+        env:
+          OO_PS4_TOOLCHAIN: ${{ runner.temp }}/openorbis
+        run: |
+          clang++-18 --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c \
+            -isysroot "$OO_PS4_TOOLCHAIN" \
+            -isystem "$OO_PS4_TOOLCHAIN/include" \
+            -isystem "$OO_PS4_TOOLCHAIN/include/c++/v1" \
+            ps4/main.cpp -o main.o
+          ld.lld-18 -m elf_x86_64 --script "$OO_PS4_TOOLCHAIN/link.x" --eh-frame-hdr \
+            -L"$OO_PS4_TOOLCHAIN/lib" main.o -lc -lkernel -lc++ \
+            "$OO_PS4_TOOLCHAIN/lib/crt1.o" -o gts2_boot_probe.elf
+          file gts2_boot_probe.elf
+      - name: Convert ELF to PS4 EBOOT
+        env:
+          OO_PS4_TOOLCHAIN: ${{ runner.temp }}/openorbis
+        run: |
+          "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" \
+            -in=gts2_boot_probe.elf -out=gts2_boot_probe.oelf \
+            --eboot "eboot.bin" --paid 0x3800000000000011
+          test -s eboot.bin
+          file eboot.bin
+      - name: Upload Orbis build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gts2-orbis-boot-probe
+          path: |
+            gts2_boot_probe.elf
+            gts2_boot_probe.oelf
+            eboot.bin
