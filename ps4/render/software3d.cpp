@@ -175,6 +175,26 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
              roadPoint(0.12f,0.025f,static_cast<float>(z+6)),
              roadPoint(-0.12f,0.025f,static_cast<float>(z+6)),{232,222,170});
     }
+    // Procedural roadside vegetation and small rural buildings give the route depth.
+    const int firstTree=static_cast<int>(std::floor((telemetry.z-25.0)/32.0))*32;
+    for(int z=firstTree;z<telemetry.z+150.0;z+=32) {
+        for(int side=-1;side<=1;side+=2) {
+            const float offset=static_cast<float>(side)*(13.0f+static_cast<float>((z/32)%3)*1.8f);
+            box(target,roadPoint(offset,1.15f,static_cast<float>(z)),{0.42f,2.3f,0.42f},{91,69,48});
+            box(target,roadPoint(offset,3.05f,static_cast<float>(z)),{2.9f,2.8f,2.9f},{48,105,63});
+            box(target,roadPoint(offset,4.15f,static_cast<float>(z)),{1.9f,1.7f,1.9f},{58,124,70});
+        }
+    }
+    const int firstHouse=static_cast<int>(std::floor((telemetry.z-70.0)/110.0))*110;
+    for(int z=firstHouse;z<telemetry.z+180.0;z+=110) {
+        for(int side=-1;side<=1;side+=2) {
+            const float x=static_cast<float>(side)*22.0f;
+            box(target,roadPoint(x,1.8f,static_cast<float>(z)),{7.0f,3.6f,8.0f},{190,174,143});
+            box(target,roadPoint(x,4.0f,static_cast<float>(z)),{8.0f,0.8f,9.0f},{117,67,52});
+            box(target,roadPoint(x-static_cast<float>(side)*1.2f,1.65f,static_cast<float>(z)+4.05f),{1.1f,1.5f,0.12f},{71,112,137});
+        }
+    }
+
     const int firstBarrier=static_cast<int>(std::floor((telemetry.z-30.0)/18.0))*18;
     for(int z=firstBarrier;z<telemetry.z+120.0;z+=18) {
         box(target,roadPoint(-7.8f,0.35f,static_cast<float>(z)),{0.45f,0.7f,0.45f},{185,190,195});
