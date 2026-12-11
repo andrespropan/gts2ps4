@@ -11,6 +11,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install LLVM
         run: |
+          # Ignore the optional Microsoft feed: it can return 403 on hosted runners.
+          sudo find /etc/apt/sources.list.d -type f -exec sed -i '/packages.microsoft.com/s/^/# disabled for CI /' {} +
           sudo apt-get update
           sudo apt-get install -y clang-18 llvm-18
       - name: Compile freestanding PS4-target object
