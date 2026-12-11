@@ -37,7 +37,7 @@ int main() {
     truck.repair(0.5);
     assert(truck.telemetry().damage >= 0.0);
 
-    bool rejected = false;
+    // The proving-ground barrier must stop the truck and record collision damage.\n    gts2::Config crashConfig;\n    crashConfig.road_half_width_m = 0.10;\n    crashConfig.barrier_limit_m = 0.20;\n    gts2::Vehicle crashTest(crashConfig);\n    gts2::Input crashInput;\n    crashInput.clutch = false;\n    crashInput.gear = 1;\n    crashInput.throttle = 1.0;\n    crashInput.steering = 1.0;\n    for (int i = 0; i < 1200; ++i) crashTest.step(crashInput, 0.02);\n    assert(crashTest.telemetry().damage > 0.0);\n\n    bool rejected = false;
     try { truck.step(input, 0.1); } catch (const std::invalid_argument&) { rejected = true; }
     assert(rejected);
     assert(std::isfinite(truck.telemetry().speed_mps));
