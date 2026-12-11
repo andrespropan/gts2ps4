@@ -18,6 +18,8 @@ struct Telemetry {
     double x = 0.0;
     double z = 0.0;
     double yaw = 0.0;
+    double trailer_yaw = 0.0;
+    double articulation_rad = 0.0;
     double fuel_l = 300.0;
     double engine_temp_c = 78.0;
     double engine_load = 0.0;
@@ -35,6 +37,7 @@ struct Config {
     double redline_rpm = 2600.0;
     double final_drive = 4.1;
     double wheelbase_m = 5.42;
+    double trailer_length_m = 8.5;
     double front_track_m = 2.45;
     double fuel_capacity_l = 300.0;
     double drag_coefficient_area = 6.5;
