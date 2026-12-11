@@ -16,6 +16,13 @@ Scene2D::Scene2D(int w, int h, int pixelDepth)
 	this->depth = pixelDepth;
 	
 	this->frameBufferSize = this->width * this->height * this->depth;
+	this->frameBufferCount = 0;
+	this->frameBuffers = NULL;
+	this->videoMem = NULL;
+	this->videoMemSP = 0;
+	this->directMemOff = 0;
+	this->directMemAllocationSize = 0;
+	this->activeFrameBufferIdx = 0;
 }
 
 bool Scene2D::Init(size_t memSize, int numFrameBuffers)
@@ -86,12 +93,15 @@ bool Scene2D::initFlipQueue()
 
 bool Scene2D::allocateFrameBuffers(int num)
 {
-	// Allocate frame buffers array
-	this->frameBuffers = new char*[num];
-	
-	// Set the display buffers
-	for(int i = 0; i < num; i++)
+	if (num <= 0 || !this->videoMem) return false;
+	// Allocate and initialize the display-buffer table.
+	this->frameBuffers = new char*[num]();
+	for(int i = 0; i < num; i++) {
 		this->frameBuffers[i] = this->allocateDisplayMem(frameBufferSize);
+		if (!this->frameBuffers[i]) return false;
+	}
+	this->frameBufferCount = num;
+	this->activeFrameBufferIdx = 0;
 
 	// Set SRGB pixel format
 	sceVideoOutSetBufferAttribute(&this->attr, 0x80000000, 1, 0, this->width, this->height, this->width);
@@ -155,7 +165,7 @@ void Scene2D::deallocateVideoMem()
 	this->directMemAllocationSize = 0;
 	
 	// Free the frame buffer array
-	delete this->frameBuffers;
+	delete[] this->frameBuffers;
 	this->frameBuffers = 0;
 }
 
@@ -197,7 +207,8 @@ void Scene2D::FrameWait(int frameID)
 void Scene2D::FrameBufferSwap()
 {
 	// Swap the frame buffer for some perf
-	this->activeFrameBufferIdx = (this->activeFrameBufferIdx + 1) % 2;
+	if (this->frameBufferCount > 0)
+		this->activeFrameBufferIdx = (this->activeFrameBufferIdx + 1) % this->frameBufferCount;
 }
 
 void Scene2D::FrameBufferClear()
@@ -233,6 +244,9 @@ void Scene2D::FrameBufferFill(Color color)
 
 void Scene2D::DrawPixel(int x, int y, Color color)
 {
+	if (!this->frameBuffers || this->activeFrameBufferIdx < 0 ||
+	    this->activeFrameBufferIdx >= this->frameBufferCount ||
+	    x < 0 || y < 0 || x >= this->width || y >= this->height) return;
 	// Get pixel location based on pitch
 	int pixel = (y * this->width) + x;
 	
@@ -245,16 +259,14 @@ void Scene2D::DrawPixel(int x, int y, Color color)
 
 void Scene2D::DrawRectangle(int x, int y, int w, int h, Color color)
 {
-	int xPos, yPos;
-	
-	// Draw row-by-row, column-by-column
-	for(yPos = y; yPos < y + h; yPos++)
-	{
-		for(xPos = x; xPos < x + w; xPos++)
-		{
+	if (w <= 0 || h <= 0) return;
+	const int x0 = x < 0 ? 0 : x;
+	const int y0 = y < 0 ? 0 : y;
+	const int x1 = (x + w > this->width) ? this->width : x + w;
+	const int y1 = (y + h > this->height) ? this->height : y + h;
+	for (int yPos = y0; yPos < y1; ++yPos)
+		for (int xPos = x0; xPos < x1; ++xPos)
 			DrawPixel(xPos, yPos, color);
-		}
-	}
 }
 
 #ifdef GRAPHICS_USES_FONT
