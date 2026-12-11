@@ -1,15 +1,15 @@
 #pragma once
 #include "graphics.h"
-#include "../../../src/vehicle.hpp"
+#include "../../src/vehicle.hpp"
 #include <vector>
 
 class Software3D {
 public:
+    struct Vec3 { float x, y, z; };
+    struct ScreenVertex { float x, y, z; };
     Software3D(int width = 960, int height = 540);
     void Render(Scene2D& target, const gts2::Telemetry& telemetry);
 private:
-    struct Vec3 { float x, y, z; };
-    struct ScreenVertex { float x, y, z; };
     int width_;
     int height_;
     std::vector<float> depth_;
