@@ -15,7 +15,8 @@ jobs:
           sudo apt-get install -y clang-18 llvm-18
       - name: Compile freestanding PS4-target object
         run: |
-          clang++-18 --target=x86_64-scei-ps4 -ffreestanding -fno-exceptions -fno-rtti -c src/ps4_probe.cpp -o ps4_probe.o
+          # OpenOrbis sample Makefiles use this target triple.
+          clang++-18 --target=x86_64-pc-freebsd12-elf -ffreestanding -fno-exceptions -fno-rtti -c src/ps4_probe.cpp -o ps4_probe.o
           llvm-readobj-18 --file-headers ps4_probe.o
           llvm-readobj-18 --file-headers ps4_probe.o | grep -q 'Machine: EM_X86_64'
       - name: Upload probe object
