@@ -140,74 +140,47 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
         box(target,roadPoint(7.8f,0.35f,static_cast<float>(z)),{0.45f,0.7f,0.45f},{185,190,195});
     }
 
-    // Reconstructed generic 6x4 tractor with a box trailer; all dimensions are approximate.
-    box(target,{0.0f,1.25f,-3.4f},{2.05f,0.55f,8.2f},{42,49,57}); // chassis
-    box(target,{0.0f,2.75f,-6.1f},{2.55f,3.35f,7.2f},{188,193,199}); // trailer
-    box(target,{0.0f,1.05f,0.25f},{2.35f,0.65f,4.0f},{45,53,62}); // tractor frame
-    box(target,{0.0f,2.25f,2.45f},{2.55f,2.45f,2.8f},{184,42,38}); // cab
-    box(target,{0.0f,3.58f,2.5f},{2.45f,0.22f,2.55f},{155,32,31}); // roof
-    box(target,{0.0f,2.55f,3.88f},{1.95f,1.0f,0.08f},{94,157,183}); // windshield
-    box(target,{-1.29f,1.55f,3.45f},{0.12f,0.28f,0.18f},{235,220,170});
-    box(target,{1.29f,1.55f,3.45f},{0.12f,0.28f,0.18f},{235,220,170});
-    // Cab glazing, grille, bumper, mirrors, steps and trailer reinforcement.
-    box(target,{-1.22f,2.62f,2.62f},{0.07f,0.92f,1.35f},{75,125,151});
-    box(target,{1.22f,2.62f,2.62f},{0.07f,0.92f,1.35f},{75,125,151});
-    box(target,{0.0f,1.82f,3.90f},{1.55f,0.48f,0.12f},{65,70,75});
-    box(target,{0.0f,1.52f,3.98f},{2.45f,0.22f,0.35f},{110,116,122});
-    box(target,{-0.82f,2.05f,4.00f},{0.38f,0.22f,0.12f},{238,220,155});
-    box(target,{0.82f,2.05f,4.00f},{0.38f,0.22f,0.12f},{238,220,155});
-    box(target,{-1.48f,2.85f,3.15f},{0.42f,0.08f,0.72f},{45,48,52});
-    box(target,{1.48f,2.85f,3.15f},{0.42f,0.08f,0.72f},{45,48,52});
-    box(target,{-1.60f,2.82f,3.42f},{0.08f,0.62f,0.08f},{55,58,62});
-    box(target,{1.60f,2.82f,3.42f},{0.08f,0.62f,0.08f},{55,58,62});
-    box(target,{-1.16f,1.12f,2.85f},{0.12f,0.18f,0.72f},{125,130,135});
-    box(target,{1.16f,1.12f,2.85f},{0.12f,0.18f,0.72f},{125,130,135});
-    box(target,{-1.16f,2.05f,1.55f},{0.16f,1.55f,0.16f},{65,68,72});
-    for(int rib=0;rib<9;++rib) {
-        const float y=1.35f+static_cast<float>(rib)*0.34f;
-        box(target,{0.0f,y,-9.72f},{2.42f,0.035f,0.035f},{145,150,155});
+    // Reconstructed 6x4 tractor and box trailer; dimensions remain approximate.
+    box(target,{0.0f,1.18f,-3.55f},{2.15f,0.48f,8.5f},{39,46,54});
+    box(target,{0.0f,2.78f,-6.15f},{2.55f,3.30f,7.15f},{190,195,201});
+    box(target,{0.0f,1.02f,0.25f},{2.42f,0.58f,4.15f},{45,52,61});
+    box(target,{0.0f,2.22f,2.35f},{2.52f,2.42f,2.92f},{184,43,38});
+    box(target,{0.0f,3.52f,2.38f},{2.50f,0.24f,2.82f},{151,31,29});
+    box(target,{0.0f,2.68f,3.84f},{2.00f,0.92f,0.10f},{91,151,177});
+    box(target,{-1.265f,2.48f,2.55f},{0.055f,1.10f,1.20f},{73,125,151});
+    box(target,{1.265f,2.48f,2.55f},{0.055f,1.10f,1.20f},{73,125,151});
+    box(target,{0.0f,1.48f,3.92f},{2.62f,0.38f,0.25f},{65,69,74});
+    box(target,{0.0f,2.02f,3.91f},{1.35f,0.34f,0.10f},{49,55,62});
+    for(int bar=0;bar<7;++bar) box(target,{0.0f,1.91f+bar*0.045f,3.975f},{1.18f,0.018f,0.025f},{145,151,156});
+    box(target,{-0.88f,1.93f,3.94f},{0.36f,0.26f,0.12f},{235,220,164});
+    box(target,{0.88f,1.93f,3.94f},{0.36f,0.26f,0.12f},{235,220,164});
+    box(target,{-1.42f,2.74f,3.10f},{0.22f,0.18f,0.22f},{35,39,44});
+    box(target,{1.42f,2.74f,3.10f},{0.22f,0.18f,0.22f},{35,39,44});
+    box(target,{-1.50f,2.90f,3.16f},{0.10f,0.38f,0.28f},{32,37,42});
+    box(target,{1.50f,2.90f,3.16f},{0.10f,0.38f,0.28f},{32,37,42});
+    box(target,{-1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
+    box(target,{1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
+    box(target,{-1.05f,2.85f,0.55f},{0.16f,1.60f,0.18f},{72,76,81});
+    box(target,{-1.05f,3.68f,0.55f},{0.22f,0.12f,0.24f},{40,44,48});
+    box(target,{0.0f,4.48f,-6.15f},{2.62f,0.12f,7.28f},{157,163,169});
+    box(target,{0.0f,1.20f,-6.15f},{2.64f,0.14f,7.25f},{105,112,119});
+    for(int rib=0;rib<13;++rib) {
+        const float z=-9.48f+rib*0.55f;
+        box(target,{-1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169});
+        box(target,{1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169});
     }
-    box(target,{-0.62f,2.75f,-9.78f},{0.045f,2.75f,0.06f},{105,110,115});
-    box(target,{0.62f,2.75f,-9.78f},{0.045f,2.75f,0.06f},{105,110,115});
-
-    // Five axles with round tyres, metal rims and central hubs.
-    const float axleZ[5]={-8.5f,-5.6f,-0.2f,1.5f,2.9f};
+    box(target,{0.0f,2.78f,-9.78f},{2.48f,3.05f,0.10f},{166,172,178});
+    box(target,{-0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107});
+    box(target,{0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107});
+    box(target,{-1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
+    box(target,{1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
+    const float wheelZ[5]={-8.55f,-6.05f,-0.25f,1.15f,2.55f};
     for(int axle=0;axle<5;++axle) {
+        const float z=wheelZ[axle];
         for(int side=-1;side<=1;side+=2) {
-            const float x=side*1.43f;
-            const Vec3 wheelCenter={x,0.62f,axleZ[axle]};
-            cylinderX(target,wheelCenter,0.53f,0.24f,{22,24,27},{18,20,23});
-            const Vec3 rimCenter={x+side*0.205f,0.62f,axleZ[axle]};
-            cylinderX(target,rimCenter,0.285f,0.025f,{105,112,119},{145,151,157});
-            const Vec3 hubCenter={x+side*0.24f,0.62f,axleZ[axle]};
-            cylinderX(target,hubCenter,0.115f,0.035f,{65,72,80},{180,184,188});
-            for(int bolt=0;bolt<8;++bolt) {
-                const float a=static_cast<float>(bolt)*0.78539816339f;
-                box(target,{x+side*0.255f,0.62f+std::cos(a)*0.205f,axleZ[axle]+std::sin(a)*0.205f},
-                    {0.035f,0.065f,0.065f},{195,198,201});
-            }
-
+            const float x=side*1.38f;
+            wheel(target,x,0.58f,z);
+            box(target,{x,1.16f,z},{0.12f,0.10f,0.96f},{48,53,59});
         }
     }
-
-    // Front fascia, grille slats, bumper and mirrors.
-    box(target,{0.0f,1.72f,3.88f},{1.35f,0.52f,0.12f},{52,58,64});
-    for(int grille=0;grille<7;++grille)
-        box(target,{0.0f,1.53f+grille*0.055f,3.96f},{1.12f,0.018f,0.035f},{135,143,149});
-    box(target,{0.0f,1.15f,4.12f},{2.5f,0.22f,0.28f},{82,88,94});
-    box(target,{-1.48f,2.45f,2.25f},{0.12f,0.12f,1.1f},{48,52,58});
-    box(target,{1.48f,2.45f,2.25f},{0.12f,0.12f,1.1f},{48,52,58});
-    box(target,{-1.56f,2.88f,2.35f},{0.38f,0.52f,0.12f},{35,39,44});
-    box(target,{1.56f,2.88f,2.35f},{0.38f,0.52f,0.12f},{35,39,44});
-    box(target,{-1.05f,1.72f,3.97f},{0.36f,0.22f,0.12f},{235,218,164});
-    box(target,{1.05f,1.72f,3.97f},{0.36f,0.22f,0.12f},{235,218,164});
-
-    // Trailer rear door frame, hinges and repeated reinforcement ribs.
-    box(target,{0.0f,2.75f,-9.73f},{2.45f,3.0f,0.12f},{145,151,157});
-    box(target,{-0.62f,2.75f,-9.82f},{0.035f,2.72f,0.035f},{74,80,86});
-    box(target,{0.62f,2.75f,-9.82f},{0.035f,2.72f,0.035f},{74,80,86});
-    for(int rib=0;rib<9;++rib)
-        box(target,{-1.12f+rib*0.28f,2.75f,-9.84f},{0.025f,2.72f,0.025f},{105,111,117});
-    box(target,{-1.12f,2.75f,-9.9f},{0.10f,0.18f,0.08f},{205,65,48});
-    box(target,{1.12f,2.75f,-9.9f},{0.10f,0.18f,0.08f},{205,65,48});
 }
