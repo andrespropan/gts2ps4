@@ -1,5 +1,6 @@
 #include "../src/vehicle.hpp"
 #include "render/graphics.h"
+#include "controller.h"
 #include <sstream>
 #include <unistd.h>
 
@@ -16,6 +17,8 @@ static void drawBar(Scene2D& scene, int x, int y, int width, int height, double 
 
 int main() {
     gts2::Vehicle truck;
+    Controller pad;
+    if (!pad.Init(-1)) for (;;) usleep(1000000);
     gts2::Input input;
     input.gear=1; input.clutch=true;
     for (int i=0;i<100;++i) truck.step(input,0.02);
@@ -25,7 +28,12 @@ int main() {
     scene.SetActiveFrameBuffer(0);
     int frame=0;
     for (;;) {
-        input.clutch=false; input.throttle=0.48; input.steering=0.12;
+        input.clutch=false;
+        input.throttle=pad.R2Pressed()?0.85:0.0;
+        input.brake=pad.L2Pressed()?0.85:0.0;
+        input.steering=pad.DpadLeftPressed()?-0.65:(pad.DpadRightPressed()?0.65:0.0);
+        if (pad.DpadUpPressed() && input.gear<3) ++input.gear;
+        if (pad.DpadDownPressed() && input.gear>1) --input.gear;
         truck.step(input,1.0/60.0);
         const gts2::Telemetry& t=truck.telemetry();
         const Color bg={12,18,28}, panel={27,38,54}, cyan={32,190,220};
