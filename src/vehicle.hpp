@@ -40,6 +40,8 @@ struct Config {
     double drag_coefficient_area = 6.5;
     double rolling_resistance = 0.012;
     double tyre_friction = 0.72;
+    double road_half_width_m = 7.0;
+    double barrier_limit_m = 7.8;
 };
 
 class Vehicle {
