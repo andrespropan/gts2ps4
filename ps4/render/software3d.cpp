@@ -186,6 +186,28 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
                 box(target,{x+side*0.255f,0.62f+std::cos(a)*0.205f,axleZ[axle]+std::sin(a)*0.205f},
                     {0.035f,0.065f,0.065f},{195,198,201});
             }
+
         }
     }
+
+    // Front fascia, grille slats, bumper and mirrors.
+    box(target,{0.0f,1.72f,3.88f},{1.35f,0.52f,0.12f},{52,58,64});
+    for(int grille=0;grille<7;++grille)
+        box(target,{0.0f,1.53f+grille*0.055f,3.96f},{1.12f,0.018f,0.035f},{135,143,149});
+    box(target,{0.0f,1.15f,4.12f},{2.5f,0.22f,0.28f},{82,88,94});
+    box(target,{-1.48f,2.45f,2.25f},{0.12f,0.12f,1.1f},{48,52,58});
+    box(target,{1.48f,2.45f,2.25f},{0.12f,0.12f,1.1f},{48,52,58});
+    box(target,{-1.56f,2.88f,2.35f},{0.38f,0.52f,0.12f},{35,39,44});
+    box(target,{1.56f,2.88f,2.35f},{0.38f,0.52f,0.12f},{35,39,44});
+    box(target,{-1.05f,1.72f,3.97f},{0.36f,0.22f,0.12f},{235,218,164});
+    box(target,{1.05f,1.72f,3.97f},{0.36f,0.22f,0.12f},{235,218,164});
+
+    // Trailer rear door frame, hinges and repeated reinforcement ribs.
+    box(target,{0.0f,2.75f,-9.73f},{2.45f,3.0f,0.12f},{145,151,157});
+    box(target,{-0.62f,2.75f,-9.82f},{0.035f,2.72f,0.035f},{74,80,86});
+    box(target,{0.62f,2.75f,-9.82f},{0.035f,2.72f,0.035f},{74,80,86});
+    for(int rib=0;rib<9;++rib)
+        box(target,{-1.12f+rib*0.28f,2.75f,-9.84f},{0.025f,2.72f,0.025f},{105,111,117});
+    box(target,{-1.12f,2.75f,-9.9f},{0.10f,0.18f,0.08f},{205,65,48});
+    box(target,{1.12f,2.75f,-9.9f},{0.10f,0.18f,0.08f},{205,65,48});
 }
