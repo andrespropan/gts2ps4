@@ -1,20 +1,32 @@
-# GTS2 → PS4 (proyecto experimental)
+# GTS2 → PS4 — recreación independiente
 
-Este repositorio documenta una reconstrucción independiente y experimental inspirada en los sistemas observados en Grand Truck Simulator 2. **No contiene el juego original ni un port jugable.**
+Proyecto experimental para construir un simulador de camiones nativo para PS4, inspirado en sistemas observables de Grand Truck Simulator 2. **No es el juego original ni contiene su código fuente Unity.**
 
-## Estado actual
+## Estado real
 
-- [x] Repositorio conectado y escritura habilitada.
-- [x] Núcleo de simulación C++ mínimo incorporado.
-- [x] Compilación y prueba de host en GitHub Actions.
-- [x] Prueba separada de compilación de objeto para el target PS4 añadida a CI.
-- [ ] Integrar el núcleo completo y el catálogo de camiones reconstruido.
-- [ ] Integrar recursos 3D y un renderizador para PS4.
-- [ ] Añadir controles DualShock 4, audio, menús, guardado y mundo.
-- [ ] Enlazar un ejecutable Orbis/SELF.
-- [ ] Crear y validar un paquete PKG instalable.
+- [x] Núcleo C++ de dinámica vehicular.
+- [x] Transmisión manual aproximada de 8 marchas, neutro y reversa.
+- [x] Aceleración, curva de par, embrague simplificado, frenado y freno de estacionamiento.
+- [x] Límite de tracción, dirección cinemática, posición y odómetro.
+- [x] Consumo de combustible, temperatura, daño experimental, repostaje y reparación.
+- [x] Pruebas automatizadas del núcleo en CI.
+- [x] Pipeline OpenOrbis para generar ELF/SELF y PKG de prueba.
+- [x] Lectura de mando DualShock 4 con detección de pulsación y controles sostenidos.
+- [ ] Validación del paquete en una PS4 física.
+- [ ] Renderizador 3D con cámara y modelo de camión.
+- [ ] Patio de pruebas, carretera, colisiones y suspensión.
+- [ ] Cabina, audio, menús, garaje, economía y guardado.
 
-## Compilación de host
+## Controles actuales del prototipo
+
+- R2: acelerar.
+- L2: frenar.
+- L1: freno de estacionamiento.
+- Cruceta izquierda/derecha: dirección.
+- Cruceta arriba/abajo: subir/bajar marcha (1–8, neutro y reversa).
+- Círculo: encender/apagar motor.
+
+## Compilar y probar el núcleo en PC/CI
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -23,10 +35,10 @@ ctest --test-dir build --output-on-failure
 ./build/gts2_sim
 ```
 
-## Honestidad técnica
+## Compilación PS4
 
-La prueba `ps4_probe.cpp` solo comprueba que el compilador puede emitir un objeto ELF x86-64 con el triple de destino PS4. No enlaza un ejecutable Orbis, no genera EBOOT.BIN/SELF/GP4/PKG y no demuestra que el código funcione en una consola.
+El workflow `.github/workflows/ps4-elf.yml` usa OpenOrbis para compilar el ejecutable nativo y generar un PKG de prototipo. Que el workflow termine correctamente no demuestra compatibilidad en hardware: falta instalarlo y probarlo en una PS4 real.
 
-Los parámetros de masa, par, relaciones, resistencia y adherencia del prototipo son valores provisionales. La geometría del T800 (distancia entre ejes 5,42 m y vía delantera 2,45 m) procede del análisis previo de los prefabs; no convierte el prototipo en una simulación fiel del juego original.
+## Límite técnico
 
-El XAPK Android no se convierte directamente en un PKG de PS4. Se necesita reconstruir una aplicación nativa y adaptar los recursos y sistemas compatibles.
+El XAPK Android entregado es una aplicación compilada ARM64/Unity IL2CPP, no el proyecto fuente de Unity. No se puede convertir directamente a PKG de PS4. Sin el proyecto original, sus assets fuente y derechos de uso, este repositorio desarrolla una recreación independiente. Los parámetros físicos actuales son aproximados, no datos internos confirmados del juego original.
