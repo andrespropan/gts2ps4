@@ -12,7 +12,7 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Pruebas automatizadas del núcleo en CI.
 - [x] Pipeline OpenOrbis que genera ELF/SELF y PKG de prueba.
 - [x] Lectura DualShock 4 con detección de pulsación y controles sostenidos.
-- [x] Renderizador 3D por software: perspectiva, profundidad, carretera y geometría procedural.
+- [x] Renderizador 3D por software: perspectiva, profundidad, carretera, vegetación y edificios rurales procedurales.
 - [x] Ruedas cilíndricas con llantas, bujes y pernos; parrilla, luces, espejos y paneles laterales del remolque.
 - [x] Articulación básica del remolque en la física y lectura visual de su ángulo en el HUD.
 - [ ] Validación del paquete en una PS4 física.
@@ -21,6 +21,7 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Sistema básico de encargos de entrega de 5 km con recompensa y penalización por daños.
 - [x] Economía de prototipo: saldo, repostaje y reparación en taller.
 - [x] Guardado local del saldo y entregas en `/data/gts2ps4_save.txt`.
+- [x] Instrumentación digital para velocidad, RPM, marcha, combustible, temperatura y saldo.
 - [ ] Audio, menús completos, garaje visual y selección de rutas.
 
 ## Controles actuales del prototipo
