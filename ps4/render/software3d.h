@@ -20,5 +20,6 @@ private:
     ScreenVertex project(Vec3 p) const;
     void triangle(Scene2D& target, Vec3 a, Vec3 b, Vec3 c, Color color);
     void box(Scene2D& target, Vec3 center, Vec3 size, Color color);
+    void cylinderX(Scene2D& target, Vec3 center, float radius, float halfWidth, Color sideColor, Color capColor);
     void quad(Scene2D& target, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Color color);
 };
