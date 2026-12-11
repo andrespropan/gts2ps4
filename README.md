@@ -18,7 +18,10 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [ ] Validación del paquete en una PS4 física.
 - [ ] Modelos 3D fieles al original, texturas, sombras, ruedas con rotación y cabina interior.
 - [ ] Suspensión, colisiones, tráfico, mapas y carreteras variadas.
-- [ ] Audio, menús completos, garaje, economía y guardado.
+- [x] Sistema básico de encargos de entrega de 5 km con recompensa y penalización por daños.
+- [x] Economía de prototipo: saldo, repostaje y reparación en taller.
+- [x] Guardado local del saldo y entregas en `/data/gts2ps4_save.txt`.
+- [ ] Audio, menús completos, garaje visual y selección de rutas.
 
 ## Controles actuales del prototipo
 
@@ -28,6 +31,9 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - Cruceta izquierda/derecha: dirección.
 - Cruceta arriba/abajo: subir/bajar marcha (1–8, neutro y reversa).
 - Círculo: encender/apagar motor.
+- X: aceptar un encargo de entrega de 5 km.
+- Triángulo: comprar 20 L de combustible (₡850/L de juego).
+- Cuadrado: reparar hasta 25 % de daño (₡30.000 por unidad de daño).
 
 ## Compilar y probar el núcleo en PC/CI
 
