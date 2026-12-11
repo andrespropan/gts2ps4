@@ -32,7 +32,7 @@ double torqueFactor(double rpm, double idle, double redline) {
 
 Vehicle::Vehicle(Config cfg) : cfg_(cfg) {
     if (cfg_.mass_kg <= 0.0 || cfg_.wheel_radius_m <= 0.0 ||
-        cfg_.wheelbase_m <= 0.0 || cfg_.fuel_capacity_l <= 0.0 ||
+        cfg_.wheelbase_m <= 0.0 || cfg_.trailer_length_m <= 0.0 || cfg_.fuel_capacity_l <= 0.0 ||
         cfg_.idle_rpm <= 0.0 || cfg_.redline_rpm <= cfg_.idle_rpm ||
         cfg_.tyre_friction <= 0.0 || cfg_.road_half_width_m <= 0.0 ||
         cfg_.barrier_limit_m <= cfg_.road_half_width_m) {
@@ -113,6 +113,13 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
     const double yaw_rate = speed_for_steering / cfg_.wheelbase_m *
         std::tan(road_wheel_angle);
     state_.yaw += yaw_rate * dt;
+    // Single-trailer yaw follows the tractor through the hitch; reverse motion naturally destabilizes it.
+    const double articulation = std::atan2(std::sin(state_.yaw - state_.trailer_yaw),
+                                            std::cos(state_.yaw - state_.trailer_yaw));
+    const double trailer_yaw_rate = (state_.speed_mps / cfg_.trailer_length_m) * std::sin(articulation);
+    state_.trailer_yaw += trailer_yaw_rate * dt;
+    state_.articulation_rad = std::atan2(std::sin(state_.yaw - state_.trailer_yaw),
+                                         std::cos(state_.yaw - state_.trailer_yaw));
     state_.x += std::sin(state_.yaw) * state_.speed_mps * dt;
     state_.z += std::cos(state_.yaw) * state_.speed_mps * dt;
     if (std::abs(state_.x) > cfg_.barrier_limit_m) {
