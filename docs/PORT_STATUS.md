@@ -1,30 +1,28 @@
-# GTS2 for PS4 — estado del proyecto
+# GTS2 para PS4 — estado del proyecto
 
-## Lo que existe y está verificado
-- Núcleo C++ de dinámica vehicular con pruebas automatizadas de host.
-- Pipeline GitHub Actions que compila y empaqueta un prototipo Orbis/PKG.
-- Renderizado actual de PS4: tablero 2D experimental, no un mundo 3D.
-- Controles DualShock 4 en etapa inicial; no verificados en hardware real.
+## Hitos confirmados en el repositorio
+- Núcleo C++ de simulación con pruebas automatizadas de host.
+- Compilación cruzada OpenOrbis del ejecutable PS4 y generación de EBOOT/SELF.
+- Pipeline de empaquetado PKG y validación estructural.
+- Tablero 2D nativo experimental.
+- Lectura DualShock 4: acelerador/freno sostenidos, freno de estacionamiento, dirección sostenida, cambios por pulsación y encendido del motor.
+- Modelo de vehículo: ocho marchas aproximadas, neutro, reversa, par según RPM, embrague simplificado, resistencia aerodinámica, rodadura, límite de tracción, frenado, dirección cinemática, odómetro, consumo, temperatura y daño experimental.
+- Pruebas de host verifican aceleración, giro, consumo, frenado, reversa, repostaje, reparación y validación del paso temporal.
 
-## Sistemas del vehículo en desarrollo
-- [x] Aceleración, resistencia aerodinámica y rodadura.
-- [x] Transmisión manual de 8 marchas, neutro y reversa.
-- [x] Curva de par aproximada y acoplamiento de embrague simplificado.
-- [x] Frenado, freno de estacionamiento y límite de tracción.
-- [x] Dirección cinemática, odómetro y posición.
-- [x] Consumo de combustible y operación de repostaje.
-- [x] Temperatura de motor y variable de daño experimental.
-- [ ] Suspensión independiente por eje y transferencia de carga.
-- [ ] Diferenciales, bloqueo, caja alta/baja y relación de ejes seleccionable.
-- [ ] Desgaste de neumáticos, daños por colisión y mantenimiento persistente.
+## Lo que no está terminado
+- No existe todavía un renderizador 3D de camión.
+- No hay mundo abierto, carreteras, tráfico, suspensión por rueda ni colisiones.
+- No hay cabina funcional, audio, economía completa, garaje, progresión ni guardado.
+- El PKG no ha sido probado en una PS4 física.
+- Los valores de simulación son aproximaciones y no reproducen la física exacta de GTS2.
 
-## Próximas etapas
-1. Validar cada cambio del núcleo con CI.
-2. Sustituir el tablero 2D por una escena 3D nativa con cámara y geometría de camión.
-3. Añadir patio de pruebas, carretera, límites y colisiones.
-4. Integrar cabina, instrumentos, audio y menús.
-5. Añadir garaje, economía, combustible, reparaciones y guardado.
-6. Optimizar, empaquetar y probar en una PS4 real.
+## Próxima secuencia técnica
+1. Integrar un backend 3D nativo de PS4 (Piglet/OpenGL ES o una solución GNM probada).
+2. Renderizar geometría procedural del camión y una cámara de seguimiento.
+3. Construir un patio de pruebas y una carretera con límites y colisiones.
+4. Añadir suspensión, transferencia de carga, diferenciales y caja alta/baja.
+5. Añadir cabina, instrumentos, audio, menú, garaje, combustible, mantenimiento y guardado.
+6. Optimizar, empaquetar y validar en hardware real.
 
-## Límites
-Este repositorio es una recreación independiente inspirada en sistemas de Grand Truck Simulator 2. No contiene el código fuente original ni sus recursos Unity. El XAPK Android compilado no se convierte directamente a PS4. Los parámetros físicos actuales son aproximaciones y no equivalen a datos internos confirmados del juego. Un PKG generado por CI no demuestra compatibilidad real hasta probarlo en una consola.
+## Límite técnico y procedencia
+Este proyecto es una recreación independiente inspirada en Grand Truck Simulator 2. El XAPK Android ARM64/Unity IL2CPP no es el proyecto fuente de Unity y no se convierte directamente en un PKG de PS4. No se deben redistribuir recursos extraídos del juego original sin autorización. La geometría de referencia del T800 mencionada en notas previas (batalla 5,42 m y vía delantera 2,45 m) es una referencia aproximada, no una licencia para copiar sus assets.
