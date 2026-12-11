@@ -110,6 +110,19 @@ void Software3D::cylinderX(Scene2D& target, Vec3 center, float radius, float hal
 }
 
 
+
+void Software3D::wheel(Scene2D& target,float x,float y,float z) {
+    cylinderX(target,{x,y,z},0.53f,0.19f,{22,24,27},{22,24,27});
+    const float outward=x<0.0f?-0.205f:0.205f;
+    cylinderX(target,{x+outward,y,z},0.285f,0.025f,{112,119,126},{112,119,126});
+    cylinderX(target,{x+outward*1.18f,y,z},0.105f,0.025f,{54,61,68},{54,61,68});
+    for(int bolt=0;bolt<6;++bolt) {
+        const float a=bolt*1.04719755f;
+        box(target,{x+outward*1.35f,y+std::cos(a)*0.19f,z+std::sin(a)*0.19f},
+            {0.025f,0.045f,0.045f},{190,194,198});
+    }
+}
+
 Software3D::Vec3 Software3D::rotateTrailer(Vec3 p,float yaw,float pivotZ) const {
     const float c=std::cos(yaw), s=std::sin(yaw);
     const float z=p.z-pivotZ;
