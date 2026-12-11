@@ -109,6 +109,34 @@ void Software3D::cylinderX(Scene2D& target, Vec3 center, float radius, float hal
     }
 }
 
+
+Software3D::Vec3 Software3D::rotateTrailer(Vec3 p,float yaw,float pivotZ) const {
+    const float c=std::cos(yaw), s=std::sin(yaw);
+    const float z=p.z-pivotZ;
+    return {c*p.x+s*z,p.y,-s*p.x+c*z+pivotZ};
+}
+void Software3D::boxRotated(Scene2D& target,Vec3 center,Vec3 size,Color color,float yaw,float pivotZ) {
+    const float x=size.x*0.5f,y=size.y*0.5f,z=size.z*0.5f;
+    Vec3 v[8]={
+        {center.x-x,center.y-y,center.z-z},{center.x+x,center.y-y,center.z-z},
+        {center.x+x,center.y+y,center.z-z},{center.x-x,center.y+y,center.z-z},
+        {center.x-x,center.y-y,center.z+z},{center.x+x,center.y-y,center.z+z},
+        {center.x+x,center.y+y,center.z+z},{center.x-x,center.y+y,center.z+z}
+    };
+    for(int i=0;i<8;++i) v[i]=rotateTrailer(v[i],yaw,pivotZ);
+    const Color shade[6]={
+        {color.r,color.g,color.b},
+        {static_cast<unsigned char>(color.r*0.72f),static_cast<unsigned char>(color.g*0.72f),static_cast<unsigned char>(color.b*0.72f)},
+        {static_cast<unsigned char>(color.r*0.84f),static_cast<unsigned char>(color.g*0.84f),static_cast<unsigned char>(color.b*0.84f)},
+        {static_cast<unsigned char>(color.r*0.55f),static_cast<unsigned char>(color.g*0.55f),static_cast<unsigned char>(color.b*0.55f)},
+        {static_cast<unsigned char>(color.r*0.9f),static_cast<unsigned char>(color.g*0.9f),static_cast<unsigned char>(color.b*0.9f)},
+        {static_cast<unsigned char>(color.r*0.62f),static_cast<unsigned char>(color.g*0.62f),static_cast<unsigned char>(color.b*0.62f)}
+    };
+    const int faces[6][4]={{0,1,2,3},{4,7,6,5},{0,4,5,1},{3,2,6,7},{0,3,7,4},{1,5,6,2}};
+    for(int f=0;f<6;++f)
+        quad(target,v[faces[f][0]],v[faces[f][1]],v[faces[f][2]],v[faces[f][3]],shade[f]);
+}
+
 void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
     std::fill(depth_.begin(),depth_.end(),1.0e9f);
     target.DrawRectangle(0,0,width_*2,height_*2,{112,174,218});
@@ -142,7 +170,7 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
 
     // Reconstructed 6x4 tractor and box trailer; dimensions remain approximate.
     box(target,{0.0f,1.18f,-3.55f},{2.15f,0.48f,8.5f},{39,46,54});
-    box(target,{0.0f,2.78f,-6.15f},{2.55f,3.30f,7.15f},{190,195,201});
+    boxRotated(target,{0.0f,2.78f,-6.15f},{2.55f,3.30f,7.15f},{190,195,201},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
     box(target,{0.0f,1.02f,0.25f},{2.42f,0.58f,4.15f},{45,52,61});
     box(target,{0.0f,2.22f,2.35f},{2.52f,2.42f,2.92f},{184,43,38});
     box(target,{0.0f,3.52f,2.38f},{2.50f,0.24f,2.82f},{151,31,29});
@@ -162,16 +190,16 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
     box(target,{1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
     box(target,{-1.05f,2.85f,0.55f},{0.16f,1.60f,0.18f},{72,76,81});
     box(target,{-1.05f,3.68f,0.55f},{0.22f,0.12f,0.24f},{40,44,48});
-    box(target,{0.0f,4.48f,-6.15f},{2.62f,0.12f,7.28f},{157,163,169});
-    box(target,{0.0f,1.20f,-6.15f},{2.64f,0.14f,7.25f},{105,112,119});
+    boxRotated(target,{0.0f,4.48f,-6.15f},{2.62f,0.12f,7.28f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+    boxRotated(target,{0.0f,1.20f,-6.15f},{2.64f,0.14f,7.25f},{105,112,119},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
     for(int rib=0;rib<13;++rib) {
         const float z=-9.48f+rib*0.55f;
-        box(target,{-1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169});
-        box(target,{1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169});
+        boxRotated(target,{-1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+        boxRotated(target,{1.285f,2.80f,z},{0.055f,3.02f,0.045f},{157,163,169},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
     }
-    box(target,{0.0f,2.78f,-9.78f},{2.48f,3.05f,0.10f},{166,172,178});
-    box(target,{-0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107});
-    box(target,{0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107});
+    boxRotated(target,{0.0f,2.78f,-9.78f},{2.48f,3.05f,0.10f},{166,172,178},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+    boxRotated(target,{-0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
+    boxRotated(target,{0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107},-static_cast<float>(telemetry.articulation_rad),-2.35.0f);
     box(target,{-1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
     box(target,{1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
     const float wheelZ[5]={-8.55f,-6.05f,-0.25f,1.15f,2.55f};
@@ -179,8 +207,11 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
         const float z=wheelZ[axle];
         for(int side=-1;side<=1;side+=2) {
             const float x=side*1.38f;
-            wheel(target,x,0.58f,z);
-            box(target,{x,1.16f,z},{0.12f,0.10f,0.96f},{48,53,59});
+            const bool onTrailer=axle<2;
+            const Vec3 wheelPos=onTrailer?rotateTrailer({x,0.58f,z},-static_cast<float>(telemetry.articulation_rad),-2.35f):Vec3{x,0.58f,z};
+            wheel(target,wheelPos.x,wheelPos.y,wheelPos.z);
+            if(onTrailer) boxRotated(target,{x,1.16f,z},{0.12f,0.10f,0.96f},{48,53,59},-static_cast<float>(telemetry.articulation_rad),-2.35f);
+            else box(target,{x,1.16f,z},{0.12f,0.10f,0.96f},{48,53,59});
         }
     }
 }
