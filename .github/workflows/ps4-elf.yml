@@ -25,29 +25,31 @@ jobs:
           test -f "$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
           chmod +x "$OO_PS4_TOOLCHAIN/bin/linux/create-fself"
           echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN" >> "$GITHUB_ENV"
-      - name: Compile the vehicle core and native entry point
+      - name: Compile simulation and video output renderer
         run: |
-          COMMON="--target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -isysroot $OO_PS4_TOOLCHAIN -isystem $OO_PS4_TOOLCHAIN/include -isystem $OO_PS4_TOOLCHAIN/include/c++/v1 -Isrc"
+          COMMON="--target=x86_64-pc-freebsd12-elf -std=c++17 -fPIC -funwind-tables -isysroot $OO_PS4_TOOLCHAIN -isystem $OO_PS4_TOOLCHAIN/include -isystem $OO_PS4_TOOLCHAIN/include/c++/v1 -Isrc -Ips4/render"
           clang++-18 $COMMON -c src/vehicle.cpp -o vehicle.o
+          clang++-18 $COMMON -c ps4/render/graphics.cpp -o graphics.o
           clang++-18 $COMMON -c ps4/main.cpp -o main.o
       - name: Link Orbis ELF
         run: |
-          ld.lld-18 -m elf_x86_64 --script "$OO_PS4_TOOLCHAIN/link.x" --eh-frame-hdr \
-            -L"$OO_PS4_TOOLCHAIN/lib" vehicle.o main.o -lc -lkernel -lc++ -lc++abi -lunwind \
-            "$OO_PS4_TOOLCHAIN/lib/crt1.o" -o gts2_vehicle_probe.elf
-          file gts2_vehicle_probe.elf
+          ld.lld-18 -m elf_x86_64 -pie --script "$OO_PS4_TOOLCHAIN/link.x" --eh-frame-hdr \
+            -L"$OO_PS4_TOOLCHAIN/lib" vehicle.o graphics.o main.o \
+            -lc -lkernel -lc++ -lc++abi -lunwind -lSceVideoOut \
+            "$OO_PS4_TOOLCHAIN/lib/crt1.o" -o gts2_dashboard.elf
+          file gts2_dashboard.elf
       - name: Convert ELF to PS4 EBOOT
         run: |
           "$OO_PS4_TOOLCHAIN/bin/linux/create-fself" \
-            -in=gts2_vehicle_probe.elf -out=gts2_vehicle_probe.oelf \
+            -in=gts2_dashboard.elf -out=gts2_dashboard.oelf \
             --eboot "eboot.bin" --paid 0x3800000000000011
           test -s eboot.bin
           file eboot.bin
-      - name: Upload Orbis build artifacts
+      - name: Upload Orbis dashboard artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: gts2-orbis-vehicle-core-probe
+          name: gts2-orbis-dashboard-probe
           path: |
-            gts2_vehicle_probe.elf
-            gts2_vehicle_probe.oelf
+            gts2_dashboard.elf
+            gts2_dashboard.oelf
             eboot.bin
