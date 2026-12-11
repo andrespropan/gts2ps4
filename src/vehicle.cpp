@@ -34,7 +34,8 @@ Vehicle::Vehicle(Config cfg) : cfg_(cfg) {
     if (cfg_.mass_kg <= 0.0 || cfg_.wheel_radius_m <= 0.0 ||
         cfg_.wheelbase_m <= 0.0 || cfg_.fuel_capacity_l <= 0.0 ||
         cfg_.idle_rpm <= 0.0 || cfg_.redline_rpm <= cfg_.idle_rpm ||
-        cfg_.tyre_friction <= 0.0) {
+        cfg_.tyre_friction <= 0.0 || cfg_.road_half_width_m <= 0.0 ||
+        cfg_.barrier_limit_m <= cfg_.road_half_width_m) {
         throw std::invalid_argument("invalid vehicle configuration");
     }
     state_.fuel_l = cfg_.fuel_capacity_l;
@@ -84,7 +85,8 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
         if (gear < 0) drive_force = -drive_force;
     }
 
-    const double rolling = cfg_.rolling_resistance * cfg_.mass_kg * kGravity;
+    const bool offroad = std::abs(state_.x) > cfg_.road_half_width_m;
+    const double rolling = cfg_.rolling_resistance * cfg_.mass_kg * kGravity * (offroad ? 2.4 : 1.0);
     const double aerodynamic = 0.5 * kAirDensity * cfg_.drag_coefficient_area *
         state_.speed_mps * std::abs(state_.speed_mps);
     const double rolling_force = speed_abs > 0.08 ? rolling *
@@ -94,7 +96,7 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
         ? brake_force_max * (state_.speed_mps > 0.0 ? 1.0 : -1.0) : 0.0;
 
     // Limit tractive force to a simple tyre/road friction envelope.
-    const double traction_limit = cfg_.mass_kg * kGravity * cfg_.tyre_friction * 0.62;
+    const double traction_limit = cfg_.mass_kg * kGravity * cfg_.tyre_friction * (offroad ? 0.24 : 0.62);
     drive_force = clamp(drive_force, -traction_limit, traction_limit);
     double net_force = drive_force - rolling_force - aerodynamic - brake_force;
     if (speed_abs <= 0.02 && std::abs(net_force) < brake_force_max + rolling) net_force = 0.0;
@@ -113,6 +115,12 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
     state_.yaw += yaw_rate * dt;
     state_.x += std::sin(state_.yaw) * state_.speed_mps * dt;
     state_.z += std::cos(state_.yaw) * state_.speed_mps * dt;
+    if (std::abs(state_.x) > cfg_.barrier_limit_m) {
+        const double impact_speed = std::abs(state_.speed_mps);
+        state_.x = std::copysign(cfg_.barrier_limit_m, state_.x);
+        state_.speed_mps *= 0.12;
+        state_.damage = clamp(state_.damage + std::min(0.25, impact_speed * 0.003), 0.0, 1.0);
+    }
     state_.odometer_m += std::abs(state_.speed_mps) * dt;
 
     state_.engine_load = clamp(throttle * (in.clutch ? 0.18 : 0.35 + std::abs(ratio) / 14.0), 0.0, 1.0);
