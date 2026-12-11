@@ -30,6 +30,7 @@ jobs:
           COMMON="--target=x86_64-pc-freebsd12-elf -std=c++17 -fPIC -funwind-tables -isysroot $OO_PS4_TOOLCHAIN -isystem $OO_PS4_TOOLCHAIN/include -isystem $OO_PS4_TOOLCHAIN/include/c++/v1 -Isrc -Ips4/render"
           clang++-18 $COMMON -c src/vehicle.cpp -o vehicle.o
           clang++-18 $COMMON -c ps4/render/graphics.cpp -o graphics.o
+          clang++-18 $COMMON -c ps4/controller.cpp -o controller.o
           clang++-18 $COMMON -c ps4/main.cpp -o main.o
       - name: Link Orbis ELF
         run: |
