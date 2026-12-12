@@ -91,13 +91,14 @@ void Software3D::box(Scene2D& target, Vec3 center, Vec3 size, Color color) {
         quad(target,v[faces[f][0]],v[faces[f][1]],v[faces[f][2]],v[faces[f][3]],shade[f]);
 }
 
-void Software3D::cylinderX(Scene2D& target, Vec3 center, float radius, float halfWidth, Color sideColor, Color capColor) {
+void Software3D::cylinderX(Scene2D& target, Vec3 center, float radius, float halfWidth, Color sideColor, Color capColor, float rotation) {
     const int segments = 16;
     Vec3 left[segments], right[segments];
     for (int i=0;i<segments;++i) {
         const float angle = static_cast<float>(i) * 6.28318530718f / segments;
-        const float y = std::cos(angle) * radius;
-        const float z = std::sin(angle) * radius;
+        const float a = angle + rotation;
+        const float y = std::cos(a) * radius;
+        const float z = std::sin(a) * radius;
         left[i] = {center.x-halfWidth, center.y+y, center.z+z};
         right[i] = {center.x+halfWidth, center.y+y, center.z+z};
     }
@@ -111,13 +112,13 @@ void Software3D::cylinderX(Scene2D& target, Vec3 center, float radius, float hal
 
 
 
-void Software3D::wheel(Scene2D& target,float x,float y,float z) {
-    cylinderX(target,{x,y,z},0.53f,0.19f,{22,24,27},{22,24,27});
+void Software3D::wheel(Scene2D& target,float x,float y,float z,float rotation) {
+    cylinderX(target,{x,y,z},0.53f,0.19f,{22,24,27},{22,24,27},rotation);
     const float outward=x<0.0f?-0.205f:0.205f;
-    cylinderX(target,{x+outward,y,z},0.285f,0.025f,{112,119,126},{112,119,126});
-    cylinderX(target,{x+outward*1.18f,y,z},0.105f,0.025f,{54,61,68},{54,61,68});
+    cylinderX(target,{x+outward,y,z},0.285f,0.025f,{112,119,126},{112,119,126},rotation);
+    cylinderX(target,{x+outward*1.18f,y,z},0.105f,0.025f,{54,61,68},{54,61,68},rotation);
     for(int bolt=0;bolt<6;++bolt) {
-        const float a=bolt*1.04719755f;
+        const float a=bolt*1.04719755f+rotation;
         box(target,{x+outward*1.35f,y+static_cast<float>(std::cos(a)*0.19f),z+static_cast<float>(std::sin(a)*0.19f)},
             {0.025f,0.045f,0.045f},{190,194,198});
     }
@@ -242,7 +243,8 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
             const float x=side*1.38f;
             const bool onTrailer=axle<2;
             const Vec3 wheelPos=onTrailer?rotateTrailer({x,0.58f,z},-static_cast<float>(telemetry.articulation_rad),-2.35f):Vec3{x,0.58f,z};
-            wheel(target,wheelPos.x,wheelPos.y,wheelPos.z);
+            const float wheelRotation=static_cast<float>(telemetry.odometer_m/0.53)*(telemetry.speed_mps<0.0?-1.0f:1.0f);
+            wheel(target,wheelPos.x,wheelPos.y,wheelPos.z,wheelRotation);
             if(onTrailer) boxRotated(target,{x,1.16f,z},{0.12f,0.10f,0.96f},{48,53,59},-static_cast<float>(telemetry.articulation_rad),-2.35f);
             else box(target,{x,1.16f,z},{0.12f,0.10f,0.96f},{48,53,59});
         }
