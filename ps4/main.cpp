@@ -80,24 +80,26 @@ int main() {
     scene.SetActiveFrameBuffer(0);
     Software3D world(650,540);
     bool engineOn = true;
+    bool paused = false;
     int frame=0;
 
     for (;;) {
         pad.Update();
-        if (pad.DpadUpPressed() && input.gear < 8) ++input.gear;
-        if (pad.DpadDownPressed() && input.gear > -1) --input.gear;
-        if (pad.CirclePressed()) engineOn = !engineOn;
+        if (pad.StartPressed()) paused = !paused;
+        if (!paused && pad.R1Held() && pad.DpadUpPressed() && input.gear < 8) ++input.gear;
+        if (!paused && pad.R1Held() && pad.DpadDownPressed() && input.gear > -1) --input.gear;
+        if (!paused && pad.CirclePressed()) engineOn = !engineOn;
 
-        if (pad.XPressed() && !career.job_active)
+        if (!paused && pad.XPressed() && !career.job_active)
             career.startDelivery(truck.telemetry().odometer_m, truck.telemetry().damage);
 
         bool careerChanged = false;
-        if (pad.TrianglePressed()) {
+        if (!paused && pad.TrianglePressed()) {
             double fuel = truck.telemetry().fuel_l;
             careerChanged = career.refuel(fuel, 300.0, 20.0);
             if (careerChanged) truck.refuel(20.0);
         }
-        if (pad.SquarePressed()) {
+        if (!paused && pad.SquarePressed()) {
             double damage = truck.telemetry().damage;
             const bool repaired = career.repair(damage, 0.25);
             if (repaired) truck.repair(0.25);
@@ -105,12 +107,12 @@ int main() {
         }
 
         input.engine_on = engineOn;
-        input.clutch = false;
-        input.throttle = pad.R2Pressed()?0.85:0.0;
-        input.brake = pad.L2Pressed()?0.85:0.0;
-        input.handbrake = pad.L1Held();
-        input.steering = pad.DpadLeftHeld()?-0.65:(pad.DpadRightHeld()?0.65:0.0);
-        truck.step(input,1.0/60.0);
+        input.clutch = pad.R1Held();
+        input.throttle = (!paused && pad.R2Pressed())?0.85:0.0;
+        input.brake = (!paused && pad.L2Pressed())?0.85:0.0;
+        input.handbrake = !paused && pad.L1Held();
+        input.steering = paused?0.0:(pad.DpadLeftHeld()?-0.65:(pad.DpadRightHeld()?0.65:0.0));
+        if (!paused) truck.step(input,1.0/60.0);
 
         const gts2::Telemetry& t=truck.telemetry();
         const bool delivered = career.update(t.odometer_m, t.damage);
@@ -146,6 +148,22 @@ int main() {
         drawBar(scene,1360,1015,380,18,career.money/100000.0,green);
         scene.DrawRectangle(1360,1045,380,8,white);
         scene.DrawRectangle(1360,1045,static_cast<int>(380.0*(engineOn?1.0:0.0)),8,engineOn?green:red);
+        // R1 clutch indicator: full bar means clutch pedal is held down.
+        scene.DrawRectangle(1360,1062,380,6,{65,75,88});
+        if (pad.R1Held()) scene.DrawRectangle(1360,1062,380,6,cyan);
+
+        if (paused) {
+            const Color shade={8,12,20}, border={45,185,215};
+            scene.DrawRectangle(480,300,960,420,shade);
+            scene.DrawRectangle(480,300,960,12,border);
+            scene.DrawRectangle(650,420,80,180,white);
+            scene.DrawRectangle(790,420,80,180,white);
+            scene.DrawRectangle(1040,420,250,18,border);
+            scene.DrawRectangle(1040,465,190,18,white);
+            scene.DrawRectangle(1040,510,220,18,white);
+            scene.DrawRectangle(1040,555,160,18,white);
+            scene.DrawRectangle(650,650,620,8,green);
+        }
 
         scene.SubmitFlip(frame);
         scene.FrameWait(frame);
