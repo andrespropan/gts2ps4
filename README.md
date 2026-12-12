@@ -26,7 +26,10 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Economía de prototipo: saldo, repostaje y reparación.
 - [x] Guardado versionado del saldo, entregas y estado del camión (posición, velocidad, marcha, combustible, temperatura, daños y reloj de tráfico), compatible con partidas antiguas.
 - [x] Instrumentación digital para velocidad, RPM, marcha, combustible, temperatura y saldo.
-- [x] Colisiones básicas con tráfico procedural: reducen velocidad y registran daño.\n- [ ] Suspensión avanzada, mapas y carreteras variadas.
+- [x] Colisiones básicas con tráfico procedural: reducen velocidad y registran daño.\n- [x] Ciclo visual de día/noche de 8 minutos, con cielo, terreno y carretera que cambian de iluminación.
+- [x] Faros del camión y haz frontal visible durante la noche.
+- [x] Lluvia visual procedural por ciclos (todavía sin efecto físico sobre la adherencia).
+- [ ] Suspensión avanzada, mapas y carreteras variadas.
 - [x] Cabina de conducción en primera persona con volante, tablero, asiento, pilares y techo.
 - [ ] Modelos y texturas fieles al original, sombras avanzadas.
 - [ ] Audio, menús completos, garaje visual y selección de rutas.
