@@ -86,6 +86,13 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
         if (gear < 0) drive_force = -drive_force;
     }
 
+    // Weather cycle: dry, rainfall ramp-up/down, then a short period of standing water.
+    const double weatherPhase = std::fmod(state_.traffic_time_s, 360.0);
+    if (weatherPhase < 90.0) state_.road_wetness = 0.0;
+    else if (weatherPhase < 135.0) state_.road_wetness = (weatherPhase - 90.0) / 45.0;
+    else if (weatherPhase < 180.0) state_.road_wetness = 1.0 - (weatherPhase - 135.0) / 45.0;
+    else if (weatherPhase < 225.0) state_.road_wetness = 0.35 * (1.0 - (weatherPhase - 180.0) / 45.0);
+    else state_.road_wetness = 0.0;
     const bool offroad = std::abs(state_.x) > cfg_.road_half_width_m;
     const double rolling = cfg_.rolling_resistance * cfg_.mass_kg * kGravity * (offroad ? 2.4 : 1.0);
     const double aerodynamic = 0.5 * kAirDensity * cfg_.drag_coefficient_area *
@@ -97,7 +104,8 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
         ? brake_force_max * (state_.speed_mps > 0.0 ? 1.0 : -1.0) : 0.0;
 
     // Limit tractive force to a simple tyre/road friction envelope.
-    const double traction_limit = cfg_.mass_kg * kGravity * cfg_.tyre_friction * (offroad ? 0.24 : 0.62);
+    const double wetGrip = 1.0 - 0.34 * state_.road_wetness;
+    const double traction_limit = cfg_.mass_kg * kGravity * cfg_.tyre_friction * wetGrip * (offroad ? 0.24 : 0.62);
     drive_force = clamp(drive_force, -traction_limit, traction_limit);
     double net_force = drive_force - rolling_force - aerodynamic - brake_force;
     if (speed_abs <= 0.02 && std::abs(net_force) < brake_force_max + rolling) net_force = 0.0;
@@ -196,6 +204,7 @@ bool Vehicle::restore(const Telemetry& saved) {
         saved.odometer_m < 0.0 || saved.traffic_time_s < 0.0 || saved.damage < 0.0 || saved.damage > 1.0 ||
         saved.gear < -1 || saved.gear > 8) return false;
     state_ = saved;
+    state_.road_wetness = 0.0;
     last_traffic_hit_z_ = -1000000.0;
     return true;
 }
