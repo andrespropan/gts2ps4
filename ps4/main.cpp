@@ -90,8 +90,12 @@ int main() {
         if (!paused && pad.R1Held() && pad.DpadDownPressed() && input.gear > -1) --input.gear;
         if (!paused && pad.CirclePressed()) engineOn = !engineOn;
 
-        if (!paused && pad.XPressed() && !career.job_active)
-            career.startDelivery(truck.telemetry().odometer_m, truck.telemetry().damage);
+        if (!paused && pad.XPressed() && !career.job_active) {
+            static const double distances[3] = {5000.0,15000.0,30000.0};
+            static const double rewards[3] = {18000.0,55000.0,120000.0};
+            career.startDelivery(truck.telemetry().odometer_m, truck.telemetry().damage,
+                                 distances[missionType], rewards[missionType]);
+        }
 
         bool careerChanged = false;
         if (!paused && pad.TrianglePressed()) {
@@ -122,7 +126,7 @@ int main() {
         const Color green={65,205,130}, orange={235,155,55}, white={225,232,240};
         const Color red={220,65,70};
         scene.FrameBufferFill(bg);
-        world.Render(scene,t);
+        world.Render(scene,t,cameraMode);
 
         // Instrument and career panel. Labels are represented by fixed visual gauges.
         scene.DrawRectangle(1300,90,500,970,panel);
@@ -144,6 +148,12 @@ int main() {
         if (t.gear == 0) scene.DrawRectangle(1360,895,30,14,orange);
 
         drawBar(scene,1360,925,380,34,career.job_active?career.progress():1.0,career.job_active?orange:green);
+        // Three illuminated blocks indicate the selected delivery contract.
+        for(int m=0;m<3;++m)
+            scene.DrawRectangle(1360+m*58,910,42,8,(missionType==m)?cyan:Color{65,75,88});
+        // Camera mode indicator: one, two or three illuminated bars.
+        for(int c=0;c<3;++c)
+            scene.DrawRectangle(1680+c*22,115,14,22,(cameraMode==c)?cyan:Color{65,75,88});
         drawNumber(scene,1360,975,static_cast<unsigned>(career.money),6,1,white);
         drawBar(scene,1360,1015,380,18,career.money/100000.0,green);
         scene.DrawRectangle(1360,1045,380,8,white);
