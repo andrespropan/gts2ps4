@@ -18,11 +18,11 @@ inline TrafficCar trafficCar(int index, int lane, double timeSeconds) {
     const double base = 100.0 + static_cast<double>(index) * 92.0;
     const double cruise = 15.5 + static_cast<double>((index * 7 + (lane < 0 ? 3 : 0)) % 9) * 1.15;
     const double wave = ::sin(timeSeconds * 0.19 + phase);
-    const double brakingWave = std::sin(timeSeconds * 0.63 + phase * 1.7);
+    const double brakingWave = ::sin(timeSeconds * 0.63 + phase * 1.7);
     const bool braking = brakingWave > 0.91;
     const double speed = cruise * (braking ? 0.66 : 1.0) + wave * 0.75;
     const double direction = lane < 0 ? -1.0 : 1.0;
-    const double laneChange = std::sin(timeSeconds * 0.11 + phase) * 0.28;
+    const double laneChange = ::sin(timeSeconds * 0.11 + phase) * 0.28;
     return {static_cast<double>(lane) * 3.35 + laneChange,
             base + direction * speed * timeSeconds,
             speed * direction,
