@@ -183,8 +183,8 @@ int main() {
         for(int m=0;m<3;++m)
             scene.DrawRectangle(1360+m*58,910,42,8,(missionType==m)?cyan:Color{65,75,88});
         // Camera mode indicator: one, two or three illuminated bars.
-        for(int c=0;c<3;++c)
-            scene.DrawRectangle(1680+c*22,115,14,22,(cameraMode==c)?cyan:Color{65,75,88});
+        for(int c=0;c<4;++c)
+            scene.DrawRectangle(1650+c*22,115,14,22,(cameraMode==c)?cyan:Color{65,75,88});
         drawNumber(scene,1360,975,static_cast<unsigned>(career.money),6,1,white);
         drawBar(scene,1360,1015,380,18,career.money/100000.0,green);
         scene.DrawRectangle(1360,1045,380,8,white);
