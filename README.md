@@ -17,7 +17,7 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Renderizador 3D por software con perspectiva, profundidad, carretera, vegetación y edificios rurales.
 - [x] Camión tractor y remolque reconstruidos con geometría procedural.
 - [x] Ruedas con llantas, bujes, pernos y animación según odómetro y sentido de marcha.
-- [x] Tres cámaras: persecución, capó y vista elevada.
+- [x] Cuatro cámaras: persecución, capó, vista elevada y cabina interior.
 - [x] Tráfico procedural visible en ambos carriles.
 - [x] Articulación básica del remolque y lectura visual de su ángulo.
 - [x] Encargos seleccionables de 5 km, 15 km y 30 km con recompensas crecientes y penalización por daños.
@@ -37,7 +37,7 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - R1: mantener como embrague y para autorizar cambios de marcha.
 - Cruceta arriba/abajo + R1: subir/bajar marcha (1–8, neutro y reversa).
 - Cruceta izquierda/derecha: dirección.
-- Touchpad: cambiar cámara (persecución/capó/elevada).
+- Touchpad: cambiar cámara (persecución/capó/elevada/cabina).
 - L3/R3: seleccionar contrato corto/medio/largo antes de aceptarlo.
 - Options: pausar o reanudar; el progreso se guarda automáticamente cada 5 segundos.
 - Círculo: encender/apagar motor.
