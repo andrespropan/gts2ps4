@@ -231,23 +231,44 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
              roadPoint(0.12f,0.025f,static_cast<float>(z+6)),
              roadPoint(-0.12f,0.025f,static_cast<float>(z+6)),{232,222,170});
     }
-    // Procedural roadside vegetation and small rural buildings give the route depth.
+    // Route sectors cycle through countryside, dense forest and industrial outskirts.
+    const int biome = static_cast<int>(std::floor(std::max(0.0,telemetry.z)/1200.0)) % 3;
     const int firstTree=static_cast<int>(std::floor((telemetry.z-25.0)/32.0))*32;
     for(int z=firstTree;z<telemetry.z+150.0;z+=32) {
         for(int side=-1;side<=1;side+=2) {
+            if (biome == 2 && ((z/32+side)&1)) continue;
             const float offset=static_cast<float>(side)*(13.0f+static_cast<float>((z/32)%3)*1.8f);
-            box(target,roadPoint(offset,1.15f,static_cast<float>(z)),{0.42f,2.3f,0.42f},{91,69,48});
-            box(target,roadPoint(offset,3.05f,static_cast<float>(z)),{2.9f,2.8f,2.9f},{48,105,63});
-            box(target,roadPoint(offset,4.15f,static_cast<float>(z)),{1.9f,1.7f,1.9f},{58,124,70});
+            const Color trunk = biome==2 ? Color{92,91,82} : Color{91,69,48};
+            const Color foliage = biome==1 ? Color{31,83,53} : (biome==2 ? Color{74,93,66} : Color{48,105,63});
+            box(target,roadPoint(offset,1.15f,static_cast<float>(z)),{0.42f,2.3f,0.42f},trunk);
+            box(target,roadPoint(offset,3.05f,static_cast<float>(z)),{2.9f,2.8f,2.9f},foliage);
+            box(target,roadPoint(offset,4.15f,static_cast<float>(z)),{1.9f,1.7f,1.9f},tint(foliage,{18,43,34},night));
         }
     }
     const int firstHouse=static_cast<int>(std::floor((telemetry.z-70.0)/110.0))*110;
     for(int z=firstHouse;z<telemetry.z+180.0;z+=110) {
         for(int side=-1;side<=1;side+=2) {
-            const float x=static_cast<float>(side)*22.0f;
-            box(target,roadPoint(x,1.8f,static_cast<float>(z)),{7.0f,3.6f,8.0f},{190,174,143});
-            box(target,roadPoint(x,4.0f,static_cast<float>(z)),{8.0f,0.8f,9.0f},{117,67,52});
-            box(target,roadPoint(x-static_cast<float>(side)*1.2f,1.65f,static_cast<float>(z)+4.05f),{1.1f,1.5f,0.12f},{71,112,137});
+            const float x=static_cast<float>(side)*(biome==2?27.0f:22.0f);
+            if (biome==2) {
+                box(target,roadPoint(x,2.4f,static_cast<float>(z)),{12.0f,4.8f,17.0f},{104,116,123});
+                box(target,roadPoint(x,4.95f,static_cast<float>(z)),{12.8f,0.45f,17.8f},{63,73,81});
+                for(int bay=0;bay<3;++bay)
+                    box(target,roadPoint(x-4.0f+bay*4.0f,1.65f,static_cast<float>(z)+8.58f),{2.8f,2.8f,0.12f},{48,73,88});
+            } else {
+                box(target,roadPoint(x,1.8f,static_cast<float>(z)),{7.0f,3.6f,8.0f},{190,174,143});
+                box(target,roadPoint(x,4.0f,static_cast<float>(z)),{8.0f,0.8f,9.0f},{117,67,52});
+                box(target,roadPoint(x-static_cast<float>(side)*1.2f,1.65f,static_cast<float>(z)+4.05f),{1.1f,1.5f,0.12f},{71,112,137});
+            }
+        }
+    }
+    // Roadside lamps repeat at long intervals and glow at night.
+    const int firstLamp=static_cast<int>(std::floor((telemetry.z-20.0)/95.0))*95;
+    for(int z=firstLamp;z<telemetry.z+145.0;z+=95) {
+        for(int side=-1;side<=1;side+=2) {
+            const float x=static_cast<float>(side)*8.9f;
+            box(target,roadPoint(x,2.6f,static_cast<float>(z)),{0.12f,5.2f,0.12f},{92,99,103});
+            box(target,roadPoint(x-static_cast<float>(side)*0.75f,5.15f,static_cast<float>(z)),{1.55f,0.14f,0.35f},
+                night>0.2f?Color{255,224,157}:Color{130,135,128});
         }
     }
 
@@ -337,6 +358,11 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
         box(target,{-0.70f,1.94f,2.94f},{0.10f,0.045f,0.025f},{45,205,220});
         box(target,{-0.48f,1.94f,2.94f},{0.10f,0.045f,0.025f},{80,205,130});
         box(target,{-0.26f,1.94f,2.94f},{0.10f,0.045f,0.025f},{230,165,60});
+        if (telemetry.road_wetness > 0.12) {
+            const float sweep=static_cast<float>(std::sin(telemetry.traffic_time_s*5.5)*0.42);
+            boxTilted(target,{-0.48f,2.18f,3.02f},{1.22f,0.035f,0.045f},{28,35,42},0.0f,sweep);
+            boxTilted(target,{0.43f,2.18f,3.02f},{1.02f,0.035f,0.045f},{28,35,42},0.0f,-sweep*0.85f);
+        }
     }
     box(target,{-1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
     box(target,{1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
