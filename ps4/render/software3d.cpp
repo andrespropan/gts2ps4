@@ -165,7 +165,20 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     forward_ = normalize3(sub3(lookAt,camera_));
     right_ = normalize3(cross3(forward_,{0.0f,1.0f,0.0f}));
     up_ = normalize3(cross3(right_,forward_));
-    target.DrawRectangle(0,0,width_*2,height_*2,{112,174,218});
+    // Eight-minute day/night cycle with gradual sunrise and sunset.
+    const float clock = static_cast<float>(std::fmod(telemetry.traffic_time_s, 480.0) / 480.0);
+    const float sun = 0.5f + 0.5f * static_cast<float>(std::sin((clock - 0.25f) * 6.2831853f));
+    const float night = std::max(0.0f, 0.62f - sun) / 0.62f;
+    const auto tint = [](Color day, Color dark, float amount) -> Color {
+        const float t = std::max(0.0f, std::min(1.0f, amount));
+        return {static_cast<unsigned char>(day.r*(1.0f-t)+dark.r*t),
+                static_cast<unsigned char>(day.g*(1.0f-t)+dark.g*t),
+                static_cast<unsigned char>(day.b*(1.0f-t)+dark.b*t)};
+    };
+    const Color sky = tint({112,174,218},{10,17,39},night);
+    const Color grass = tint({74,119,70},{27,48,39},night);
+    const Color asphalt = tint({55,59,64},{24,29,39},night);
+    target.DrawRectangle(0,0,width_*2,height_*2,sky);
     const float c=static_cast<float>(std::cos(telemetry.yaw));
     const float s=static_cast<float>(std::sin(telemetry.yaw));
     const auto roadPoint=[&](float x,float y,float z) -> Vec3 {
@@ -178,7 +191,7 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     const float nearZ=static_cast<float>(telemetry.z)-40.0f;
     const float farZ=static_cast<float>(telemetry.z)+180.0f;
     quad(target,roadPoint(-90.0f,-0.05f,nearZ),roadPoint(90.0f,-0.05f,nearZ),
-         roadPoint(90.0f,-0.05f,farZ),roadPoint(-90.0f,-0.05f,farZ),{74,119,70});
+         roadPoint(90.0f,-0.05f,farZ),roadPoint(-90.0f,-0.05f,farZ),grass);
     quad(target,roadPoint(-7.0f,0.0f,nearZ),roadPoint(7.0f,0.0f,nearZ),
          roadPoint(7.0f,0.0f,farZ),roadPoint(-7.0f,0.0f,farZ),{55,59,64});
     const int firstStripe=static_cast<int>(std::floor((telemetry.z-24.0)/12.0))*12;
@@ -309,6 +322,27 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     boxRotated(target,{0.62f,2.78f,-9.85f},{0.035f,2.78f,0.07f},{95,101,107},-static_cast<float>(telemetry.articulation_rad),-2.35f);
     box(target,{-1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
     box(target,{1.20f,1.38f,-9.84f},{0.16f,0.34f,0.08f},{190,40,36});
+    // Headlamps and a forward light wash at night.
+    const Color headlamp = night > 0.22f ? Color{255,246,205} : Color{235,220,164};
+    box(target,{-0.88f,1.93f,3.94f},{0.36f,0.26f,0.12f},headlamp);
+    box(target,{0.88f,1.93f,3.94f},{0.36f,0.26f,0.12f},headlamp);
+    if (night > 0.22f) {
+        quad(target,roadPoint(-1.05f,0.035f,telemetry.z+4.0f),
+             roadPoint(1.05f,0.035f,telemetry.z+4.0f),
+             roadPoint(4.8f,0.025f,telemetry.z+48.0f),
+             roadPoint(-4.8f,0.025f,telemetry.z+48.0f),{75,75,59});
+    }
+    // Deterministic weather cycle: a rain shower in one quarter of the cycle.
+    const int weatherPhase = static_cast<int>(std::fmod(telemetry.traffic_time_s, 360.0) / 90.0);
+    if (weatherPhase == 2) {
+        const float rainTime = static_cast<float>(telemetry.traffic_time_s);
+        for (int drop=0; drop<105; ++drop) {
+            const unsigned seed = static_cast<unsigned>(drop*7919+17);
+            const int x = static_cast<int>((seed*37u + static_cast<unsigned>(rainTime*91.0f)) % static_cast<unsigned>(width_*2));
+            const int y = static_cast<int>((seed*61u + static_cast<unsigned>(rainTime*173.0f)) % static_cast<unsigned>(height_*2));
+            target.DrawRectangle(x,y,2,13,{142,174,194});
+        }
+    }
     const float wheelZ[5]={-8.55f,-6.05f,-0.25f,1.15f,2.55f};
     for(int axle=0;axle<5;++axle) {
         const float z=wheelZ[axle];
