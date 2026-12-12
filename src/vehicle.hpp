@@ -54,10 +54,12 @@ public:
     const Telemetry& telemetry() const { return state_; }
     void refuel(double litres);
     void repair(double amount);
+    bool restore(const Telemetry& saved);
 
 private:
     Config cfg_;
     Telemetry state_;
+    double last_traffic_hit_z_ = -1000000.0;
 };
 
 } // namespace gts2
