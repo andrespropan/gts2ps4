@@ -13,7 +13,7 @@ struct Career {
     int deliveries = 0;
     bool job_active = false;
 
-    bool startDelivery(double odometer_m, double damage) {
+    bool startDelivery(double odometer_m, double damage, double distance_m = 5000.0, double reward = 18000.0) {
         if (job_active) return false;
         job_active = true;
         job_distance_m = 5000.0;
@@ -35,7 +35,7 @@ struct Career {
         if (job_progress_m < job_distance_m) return false;
         const double damagePenalty = std::min(12000.0,
             std::max(0.0, damage - job_start_damage) * 12000.0);
-        money += std::max(1000.0, 18000.0 - damagePenalty);
+        money += std::max(1000.0, job_reward - damagePenalty);
         ++deliveries;
         job_active = false;
         job_progress_m = job_distance_m;
