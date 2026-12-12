@@ -12,6 +12,11 @@ int main() {
     assert(c.update(5100.0, 0.0));
     assert(c.deliveries == 1);
     assert(c.money == 68000.0);
+    assert(c.startDelivery(6000.0, 0.0, 15000.0, 55000.0));
+    assert(!c.update(20999.0,0.0));
+    assert(c.update(21000.0,0.0));
+    assert(c.deliveries == 2);
+    assert(c.money == 123000.0);
     double fuel = 100.0;
     assert(c.refuel(fuel, 300.0, 20.0));
     assert(fuel == 120.0);
