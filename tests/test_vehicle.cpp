@@ -52,6 +52,23 @@ int main() {
     for (int i = 0; i < 1200; ++i) crashTest.step(crashInput, 0.02);
     assert(crashTest.telemetry().damage > 0.0);
 
+    // A restored truck that reaches a traffic lane must suffer impact damage.
+    gts2::Vehicle trafficTest;
+    gts2::Telemetry trafficState = trafficTest.telemetry();
+    trafficState.x = 3.35;
+    trafficState.z = 101.0;
+    trafficState.speed_mps = 15.0;
+    trafficState.odometer_m = 101.0;
+    trafficState.rpm = 1000.0;
+    trafficState.gear = 1;
+    assert(trafficTest.restore(trafficState));
+    gts2::Input trafficInput;
+    trafficInput.gear = 1;
+    trafficInput.clutch = true;
+    for (int i=0;i<20;++i) trafficTest.step(trafficInput,0.02);
+    assert(trafficTest.telemetry().damage > 0.0);
+    assert(trafficTest.telemetry().speed_mps < 15.0);
+
     bool rejected = false;
     try { truck.step(input, 0.1); } catch (const std::invalid_argument&) { rejected = true; }
     assert(rejected);
