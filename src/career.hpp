@@ -72,6 +72,24 @@ struct Career {
         return true;
     }
 
+    bool restoreDelivery(bool active, double distance, double progressValue,
+                         double startDamage, double reward, double odometer) {
+        if (!std::isfinite(distance) || !std::isfinite(progressValue) ||
+            !std::isfinite(startDamage) || !std::isfinite(reward) ||
+            !std::isfinite(odometer) || odometer < 0.0) return false;
+        if (active && (distance < 1000.0 || distance > 1000000.0 ||
+            progressValue < 0.0 || progressValue >= distance ||
+            startDamage < 0.0 || startDamage > 1.0 ||
+            reward < 1000.0 || reward > 10000000.0)) return false;
+        job_active = active;
+        job_distance_m = active ? distance : 0.0;
+        job_progress_m = active ? progressValue : 0.0;
+        job_start_damage = active ? startDamage : 0.0;
+        job_reward = active ? reward : 18000.0;
+        last_odometer_m = odometer;
+        return true;
+    }
+
     double progress() const {
         return job_active && job_distance_m > 0.0
             ? std::clamp(job_progress_m / job_distance_m, 0.0, 1.0)
