@@ -151,8 +151,17 @@ void Software3D::boxRotated(Scene2D& target,Vec3 center,Vec3 size,Color color,fl
         quad(target,v[faces[f][0]],v[faces[f][1]],v[faces[f][2]],v[faces[f][3]],shade[f]);
 }
 
-void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
+void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int cameraMode) {
     std::fill(depth_.begin(),depth_.end(),1.0e9f);
+    // Three viewpoints: offset chase, close bonnet view and elevated route view.
+    if (cameraMode == 1) camera_ = {0.0f, 4.0f, 2.8f};
+    else if (cameraMode == 2) camera_ = {0.0f, 17.0f, -12.0f};
+    else camera_ = {5.5f, 7.0f, -18.0f};
+    Vec3 lookAt = cameraMode == 1 ? Vec3{0.0f,2.0f,42.0f}
+                 : (cameraMode == 2 ? Vec3{0.0f,0.0f,38.0f} : Vec3{0.0f,1.7f,7.0f});
+    forward_ = normalize3(sub3(lookAt,camera_));
+    right_ = normalize3(cross3(forward_,{0.0f,1.0f,0.0f}));
+    up_ = normalize3(cross3(right_,forward_));
     target.DrawRectangle(0,0,width_*2,height_*2,{112,174,218});
     const float c=static_cast<float>(std::cos(telemetry.yaw));
     const float s=static_cast<float>(std::sin(telemetry.yaw));
@@ -193,6 +202,30 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry) {
             box(target,roadPoint(x,1.8f,static_cast<float>(z)),{7.0f,3.6f,8.0f},{190,174,143});
             box(target,roadPoint(x,4.0f,static_cast<float>(z)),{8.0f,0.8f,9.0f},{117,67,52});
             box(target,roadPoint(x-static_cast<float>(side)*1.2f,1.65f,static_cast<float>(z)+4.05f),{1.1f,1.5f,0.12f},{71,112,137});
+        }
+    }
+
+    // Procedural traffic: vehicles occupy both lanes and advance at distinct,
+    // deterministic speeds. Their world positions are stable across frames.
+    const int trafficBase=static_cast<int>(std::floor((telemetry.z-40.0)/260.0))*260;
+    for(int n=0;n<5;++n) {
+        const float base=static_cast<float>(trafficBase+n*260+105);
+        for(int lane=-1;lane<=1;lane+=2) {
+            const float direction=(n%2==0)?1.0f:-1.0f;
+            const float trafficZ=base+direction*static_cast<float>(n*23);
+            const float laneX=static_cast<float>(lane)*3.35f;
+            const float bob=static_cast<float>(std::sin((trafficZ+telemetry.z*0.18f)*0.012f))*0.25f;
+            const Color body=(n%3==0)?Color{190,55,45}:((n%3==1)?Color{45,105,170}:Color{190,185,165});
+            const Vec3 car=roadPoint(laneX,0.78f+bob,trafficZ);
+            box(target,car,{1.95f,0.82f,4.15f},body);
+            box(target,roadPoint(laneX,1.25f+bob,trafficZ+0.25f),{1.72f,0.48f,1.85f},{88,133,157});
+            for(int axle=0;axle<2;++axle) for(int side=-1;side<=1;side+=2) {
+                const Vec3 wheelPos=roadPoint(laneX+static_cast<float>(side)*1.0f,0.38f,
+                    trafficZ+(axle==0?-1.25f:1.25f));
+                cylinderX(target,wheelPos,0.29f,0.10f,{24,26,29},{105,110,115});
+            }
+            box(target,roadPoint(laneX-0.58f,0.72f,trafficZ+2.08f),{0.28f,0.22f,0.08f},{245,220,170});
+            box(target,roadPoint(laneX+0.58f,0.72f,trafficZ+2.08f),{0.28f,0.22f,0.08f},{245,220,170});
         }
     }
 
