@@ -209,9 +209,11 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     }
 
     // Moving traffic: shared trajectories, opposing directions and visible braking.
-    const int firstTraffic = static_cast<int>(std::floor((telemetry.z - 150.0 - 100.0) / 92.0));
-    for (int i=firstTraffic; i<=firstTraffic+5; ++i) {
-        for (int lane=-1; lane<=1; lane+=2) {
+    for (int lane=-1; lane<=1; lane+=2) {
+        const double direction = lane < 0 ? -1.0 : 1.0;
+        const int centerIndex = static_cast<int>(std::floor(
+            (telemetry.z - 100.0 - direction * 18.0 * telemetry.traffic_time_s) / 92.0));
+        for (int i=centerIndex-4; i<=centerIndex+4; ++i) {
             const gts2::TrafficCar traffic = gts2::trafficCar(i,lane,telemetry.traffic_time_s);
             if (traffic.z < telemetry.z-155.0 || traffic.z > telemetry.z+155.0) continue;
             const float laneX=static_cast<float>(traffic.x);
