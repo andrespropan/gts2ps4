@@ -25,5 +25,16 @@ int main() {
     assert(c.repair(damage, 0.25));
     assert(std::abs(damage - 0.25) < 0.0001);
     assert(c.money == 43500.0);
+    // An active contract can be restored without losing distance or paying twice.
+    gts2::Career saved;
+    assert(saved.startDelivery(8000.0,0.1,15000.0,55000.0));
+    assert(!saved.update(11000.0,0.1));
+    gts2::Career loaded;
+    assert(loaded.restoreDelivery(true,saved.job_distance_m,saved.job_progress_m,
+        saved.job_start_damage,saved.job_reward,11000.0));
+    assert(loaded.job_active && std::abs(loaded.progress()-0.2)<0.0001);
+    assert(!loaded.update(11000.0,0.1));
+    assert(loaded.update(26000.0,0.1));
+    assert(loaded.deliveries==1 && loaded.money==105000.0);
     return 0;
 }
