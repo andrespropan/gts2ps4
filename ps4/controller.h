@@ -27,6 +27,7 @@ public:
     bool L1Held() const;
     bool L2Pressed() const;
     bool R1Pressed() const;
+    bool R1Held() const;
     bool R2Pressed() const;
     bool L3Pressed() const;
     bool R3Pressed() const;
