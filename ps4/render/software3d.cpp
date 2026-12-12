@@ -1,4 +1,5 @@
 #include "software3d.h"
+#include "../../src/traffic.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -207,26 +208,42 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
         }
     }
 
-    // Procedural traffic: vehicles occupy both lanes and advance at distinct,
-    // deterministic speeds. Their world positions are stable across frames.
-    const int trafficBase=static_cast<int>(std::floor((telemetry.z-40.0)/260.0))*260;
-    for(int n=0;n<5;++n) {
-        const float base=static_cast<float>(trafficBase+n*260+105);
-        for(int lane=-1;lane<=1;lane+=2) {
-            const float trafficZ=base;
-            const float laneX=static_cast<float>(lane)*3.35f;
-            const float bob=static_cast<float>(std::sin((trafficZ+telemetry.z*0.18f)*0.012f))*0.25f;
-            const Color body=(n%3==0)?Color{190,55,45}:((n%3==1)?Color{45,105,170}:Color{190,185,165});
+    // Moving traffic: shared trajectories, opposing directions and visible braking.
+    const int firstTraffic = static_cast<int>(std::floor((telemetry.z - 150.0 - 100.0) / 92.0));
+    for (int i=firstTraffic; i<=firstTraffic+5; ++i) {
+        for (int lane=-1; lane<=1; lane+=2) {
+            const gts2::TrafficCar traffic = gts2::trafficCar(i,lane,telemetry.traffic_time_s);
+            if (traffic.z < telemetry.z-155.0 || traffic.z > telemetry.z+155.0) continue;
+            const float laneX=static_cast<float>(traffic.x);
+            const float trafficZ=static_cast<float>(traffic.z);
+            const float bob=static_cast<float>(std::sin(trafficZ*0.08f+static_cast<float>(i)))*0.035f;
+            const Color body=(traffic.model==0)?Color{188,52,43}:
+                ((traffic.model==1)?Color{42,105,166}:
+                ((traffic.model==2)?Color{194,188,164}:Color{52,132,92}));
             const Vec3 car=roadPoint(laneX,0.78f+bob,trafficZ);
-            box(target,car,{1.95f,0.82f,4.15f},body);
-            box(target,roadPoint(laneX,1.25f+bob,trafficZ+0.25f),{1.72f,0.48f,1.85f},{88,133,157});
+            if (traffic.model==2) {
+                box(target,car,{2.05f,1.02f,5.6f},body);
+                box(target,roadPoint(laneX,1.35f+bob,trafficZ-0.15f),{1.82f,0.38f,2.3f},{83,119,139});
+            } else if (traffic.model==3) {
+                box(target,car,{2.05f,1.28f,4.8f},body);
+                box(target,roadPoint(laneX,1.52f+bob,trafficZ+0.15f),{1.78f,0.72f,2.2f},{80,119,139});
+            } else {
+                box(target,car,{1.95f,0.82f,4.15f},body);
+                box(target,roadPoint(laneX,1.25f+bob,trafficZ+0.25f),{1.72f,0.48f,1.85f},{88,133,157});
+            }
             for(int axle=0;axle<2;++axle) for(int side=-1;side<=1;side+=2) {
                 const Vec3 wheelPos=roadPoint(laneX+static_cast<float>(side)*1.0f,0.38f,
-                    trafficZ+(axle==0?-1.25f:1.25f));
+                    trafficZ+(axle==0?-1.55f:1.55f));
                 cylinderX(target,wheelPos,0.29f,0.10f,{24,26,29},{105,110,115});
             }
-            box(target,roadPoint(laneX-0.58f,0.72f,trafficZ+2.08f),{0.28f,0.22f,0.08f},{245,220,170});
-            box(target,roadPoint(laneX+0.58f,0.72f,trafficZ+2.08f),{0.28f,0.22f,0.08f},{245,220,170});
+            const bool forwardTraffic = lane > 0;
+            const float frontZ = trafficZ + (forwardTraffic ? 2.12f : -2.12f);
+            const float rearZ = trafficZ - (forwardTraffic ? 2.12f : -2.12f);
+            const Color lamps = traffic.braking ? Color{255,35,24} : Color{155,35,30};
+            for(int side=-1;side<=1;side+=2) {
+                box(target,roadPoint(laneX+side*0.62f,0.72f,frontZ),{0.27f,0.22f,0.08f},{245,225,178});
+                box(target,roadPoint(laneX+side*0.62f,0.72f,rearZ),{0.27f,0.22f,0.08f},lamps);
+            }
         }
     }
 
