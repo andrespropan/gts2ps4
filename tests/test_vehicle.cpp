@@ -56,5 +56,11 @@ int main() {
     try { truck.step(input, 0.1); } catch (const std::invalid_argument&) { rejected = true; }
     assert(rejected);
     assert(std::isfinite(truck.telemetry().speed_mps));
+    gts2::Vehicle restored;
+    assert(restored.restore(truck.telemetry()));
+    assert(std::abs(restored.telemetry().odometer_m - truck.telemetry().odometer_m) < 0.0001);
+    gts2::Telemetry invalid = truck.telemetry();
+    invalid.fuel_l = 9999.0;
+    assert(!restored.restore(invalid));
     return 0;
 }
