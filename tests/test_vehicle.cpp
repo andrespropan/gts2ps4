@@ -1,4 +1,5 @@
 #include "vehicle.hpp"
+#include "traffic.hpp"
 #include <cassert>
 #include <cmath>
 #include <stdexcept>
@@ -52,6 +53,15 @@ int main() {
     for (int i = 0; i < 1200; ++i) crashTest.step(crashInput, 0.02);
     assert(crashTest.telemetry().damage > 0.0);
 
+    // Traffic advances independently in both directions and varies speed.
+    const gts2::TrafficCar sameLane0 = gts2::trafficCar(0,1,0.0);
+    const gts2::TrafficCar sameLane10 = gts2::trafficCar(0,1,10.0);
+    const gts2::TrafficCar opposing0 = gts2::trafficCar(0,-1,0.0);
+    const gts2::TrafficCar opposing10 = gts2::trafficCar(0,-1,10.0);
+    assert(sameLane10.z > sameLane0.z);
+    assert(opposing10.z < opposing0.z);
+    assert(std::abs(sameLane10.speed_mps - sameLane0.speed_mps) > 0.01);
+
     // A restored truck that reaches a traffic lane must suffer impact damage.
     gts2::Vehicle trafficTest;
     gts2::Telemetry trafficState = trafficTest.telemetry();
@@ -68,6 +78,7 @@ int main() {
     for (int i=0;i<20;++i) trafficTest.step(trafficInput,0.02);
     assert(trafficTest.telemetry().damage > 0.0);
     assert(trafficTest.telemetry().speed_mps < 15.0);
+    assert(trafficTest.telemetry().traffic_time_s > 0.39);
 
     bool rejected = false;
     try { truck.step(input, 0.1); } catch (const std::invalid_argument&) { rejected = true; }
