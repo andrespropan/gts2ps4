@@ -18,14 +18,17 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Camión tractor y remolque reconstruidos con geometría procedural.
 - [x] Ruedas con llantas, bujes, pernos y animación según odómetro y sentido de marcha.
 - [x] Cuatro cámaras: persecución, capó, vista elevada y cabina interior.
-- [x] Tráfico procedural visible en ambos carriles.
+- [x] Tráfico en movimiento en ambos sentidos, con velocidades individuales, variación de ritmo, cambios laterales suaves y luces de freno.
+- [x] Colisiones calculadas contra las mismas trayectorias que dibuja el renderizador.
+- [x] Reloj del tráfico persistente y guardado versionado GTS2SAVE3, compatible con partidas GTS2SAVE2 y guardados antiguos.
 - [x] Articulación básica del remolque y lectura visual de su ángulo.
 - [x] Encargos seleccionables de 5 km, 15 km y 30 km con recompensas crecientes y penalización por daños.
 - [x] Economía de prototipo: saldo, repostaje y reparación.
-- [x] Guardado versionado del saldo, entregas y estado del camión (posición, velocidad, marcha, combustible, temperatura y daños), con lectura compatible de partidas antiguas.
+- [x] Guardado versionado del saldo, entregas y estado del camión (posición, velocidad, marcha, combustible, temperatura, daños y reloj de tráfico), compatible con partidas antiguas.
 - [x] Instrumentación digital para velocidad, RPM, marcha, combustible, temperatura y saldo.
 - [x] Colisiones básicas con tráfico procedural: reducen velocidad y registran daño.\n- [ ] Suspensión avanzada, mapas y carreteras variadas.
-- [ ] Cabina interior detallada, modelos y texturas fieles al original, sombras avanzadas.
+- [x] Cabina de conducción en primera persona con volante, tablero, asiento, pilares y techo.
+- [ ] Modelos y texturas fieles al original, sombras avanzadas.
 - [ ] Audio, menús completos, garaje visual y selección de rutas.
 - [ ] Validación del paquete en una PS4 física.
 
