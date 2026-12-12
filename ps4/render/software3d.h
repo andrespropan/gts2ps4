@@ -20,6 +20,7 @@ private:
     ScreenVertex project(Vec3 p) const;
     void triangle(Scene2D& target, Vec3 a, Vec3 b, Vec3 c, Color color);
     void box(Scene2D& target, Vec3 center, Vec3 size, Color color);
+    void boxTilted(Scene2D& target, Vec3 center, Vec3 size, Color color, float pitch, float roll);
     void cylinderX(Scene2D& target, Vec3 center, float radius, float halfWidth, Color sideColor, Color capColor, float rotation = 0.0f);
     void wheel(Scene2D& target, float x, float y, float z, float rotation);
     void boxRotated(Scene2D& target, Vec3 center, Vec3 size, Color color, float yaw, float pivotZ);
