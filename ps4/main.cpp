@@ -48,10 +48,10 @@ static void saveCareer(const gts2::Career& career, const gts2::Vehicle& truck) {
     FILE* out = std::fopen("/data/gts2ps4_save.txt", "w");
     if (!out) return;
     const gts2::Telemetry& t = truck.telemetry();
-    std::fprintf(out, "GTS2SAVE2\n%.2f %d %.6f %.3f %.6f %.6f %.6f %.6f %.3f %.3f %.4f %.3f %.4f %d %d\n",
+    std::fprintf(out, "GTS2SAVE3\n%.2f %d %.6f %.3f %.6f %.6f %.6f %.6f %.3f %.3f %.4f %.3f %.3f %.4f %d %d\n",
         career.money, career.deliveries, t.speed_mps, t.rpm, t.x, t.z, t.yaw,
         t.trailer_yaw, t.fuel_l, t.engine_temp_c, t.engine_load, t.odometer_m,
-        t.damage, t.gear, t.engine_running ? 1 : 0);
+        t.traffic_time_s, t.damage, t.gear, t.engine_running ? 1 : 0);
     std::fclose(out);
 }
 
