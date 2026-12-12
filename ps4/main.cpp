@@ -51,7 +51,9 @@ static void saveCareer(const gts2::Career& career, const gts2::Vehicle& truck) {
     std::fprintf(out, "GTS2SAVE3\n%.2f %d %.6f %.3f %.6f %.6f %.6f %.6f %.3f %.3f %.4f %.3f %.3f %.4f %d %d\n",
         career.money, career.deliveries, t.speed_mps, t.rpm, t.x, t.z, t.yaw,
         t.trailer_yaw, t.fuel_l, t.engine_temp_c, t.engine_load, t.odometer_m,
-        t.traffic_time_s, t.damage, t.gear, t.engine_running ? 1 : 0);
+        t.traffic_time_s, t.damage, t.gear, t.engine_running ? 1 : 0,
+        career.job_active ? 1 : 0, career.job_distance_m, career.job_progress_m,
+        career.job_start_damage, career.job_reward);
     std::fclose(out);
 }
 
@@ -63,14 +65,24 @@ int main() {
     if (save) {
         char magic[24] = {};
         const bool hasMagic = std::fscanf(save, "%23s", magic) == 1;
-        if (hasMagic && (std::strcmp(magic, "GTS2SAVE3") == 0 ||
+        if (hasMagic && (std::strcmp(magic, "GTS2SAVE4") == 0 ||
+                         std::strcmp(magic, "GTS2SAVE3") == 0 ||
                          std::strcmp(magic, "GTS2SAVE2") == 0)) {
-            const bool version3 = std::strcmp(magic, "GTS2SAVE3") == 0;
+            const bool version4 = std::strcmp(magic, "GTS2SAVE4") == 0;
+            const bool version3 = version4 || std::strcmp(magic, "GTS2SAVE3") == 0;
             gts2::Telemetry t = truck.telemetry();
             double money = career.money;
-            int deliveries = 0, gear = 0, engineRunning = 1;
+            int deliveries = 0, gear = 0, engineRunning = 1, jobActive = 0;
+            double jobDistance = 0.0, jobProgress = 0.0, jobStartDamage = 0.0, jobReward = 18000.0;
             int read = 0;
-            if (version3) {
+            if (version4) {
+                read = std::fscanf(save,
+                    "%lf %d %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %d %d %d %lf %lf %lf %lf",
+                    &money, &deliveries, &t.speed_mps, &t.rpm, &t.x, &t.z, &t.yaw,
+                    &t.trailer_yaw, &t.fuel_l, &t.engine_temp_c, &t.engine_load,
+                    &t.odometer_m, &t.traffic_time_s, &t.damage, &gear, &engineRunning,
+                    &jobActive, &jobDistance, &jobProgress, &jobStartDamage, &jobReward);
+            } else if (version3) {
                 read = std::fscanf(save,
                     "%lf %d %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %d %d",
                     &money, &deliveries, &t.speed_mps, &t.rpm, &t.x, &t.z, &t.yaw,
@@ -85,9 +97,10 @@ int main() {
             }
             t.gear = gear;
             t.engine_running = engineRunning != 0;
-            if (read == (version3 ? 16 : 15) && std::isfinite(money) && money >= 0.0 &&
+            if (read == (version4 ? 21 : (version3 ? 16 : 15)) && std::isfinite(money) && money >= 0.0 &&
                 money <= 100000000.0 && deliveries >= 0 && deliveries <= 1000000 &&
-                truck.restore(t)) {
+                truck.restore(t) && career.restoreDelivery(jobActive != 0, jobDistance, jobProgress,
+                    jobStartDamage, jobReward, t.odometer_m)) {
                 career.money = money;
                 career.deliveries = deliveries;
             }
