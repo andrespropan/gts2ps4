@@ -128,6 +128,23 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
         state_.speed_mps *= 0.12;
         state_.damage = clamp(state_.damage + std::min(0.25, impact_speed * 0.003), 0.0, 1.0);
     }
+    // Traffic is generated every 260 metres, in the same two lanes as the renderer.
+    const int trafficIndex = static_cast<int>(std::floor((state_.z - 105.0) / 260.0));
+    for (int i=trafficIndex-1; i<=trafficIndex+1; ++i) {
+        const double trafficZ = 105.0 + static_cast<double>(i) * 260.0;
+        if (std::abs(state_.z - trafficZ) > 4.0 ||
+            std::abs(state_.z - last_traffic_hit_z_) < 8.0) continue;
+        for (int lane=-1; lane<=1; lane+=2) {
+            const double trafficX = static_cast<double>(lane) * 3.35;
+            if (std::abs(state_.x - trafficX) < 2.25 && std::abs(state_.speed_mps) > 1.0) {
+                const double impact = std::abs(state_.speed_mps);
+                state_.speed_mps *= 0.28;
+                state_.damage = clamp(state_.damage + std::min(0.35, impact * 0.012), 0.0, 1.0);
+                last_traffic_hit_z_ = state_.z;
+                break;
+            }
+        }
+    }
     state_.odometer_m += std::abs(state_.speed_mps) * dt;
 
     state_.engine_load = clamp(throttle * (in.clutch ? 0.18 : 0.35 + std::abs(ratio) / 14.0), 0.0, 1.0);
@@ -157,6 +174,24 @@ void Vehicle::refuel(double litres) {
 
 void Vehicle::repair(double amount) {
     if (amount > 0.0) state_.damage = std::max(0.0, state_.damage - amount);
+}
+
+bool Vehicle::restore(const Telemetry& saved) {
+    if (!std::isfinite(saved.speed_mps) || !std::isfinite(saved.rpm) ||
+        !std::isfinite(saved.x) || !std::isfinite(saved.z) ||
+        !std::isfinite(saved.yaw) || !std::isfinite(saved.trailer_yaw) ||
+        !std::isfinite(saved.fuel_l) || !std::isfinite(saved.engine_temp_c) ||
+        !std::isfinite(saved.engine_load) || !std::isfinite(saved.odometer_m) ||
+        !std::isfinite(saved.damage) || saved.speed_mps < -35.0 || saved.speed_mps > 45.0 ||
+        saved.rpm < 0.0 || saved.rpm > cfg_.redline_rpm ||
+        saved.fuel_l < 0.0 || saved.fuel_l > cfg_.fuel_capacity_l ||
+        saved.engine_temp_c < 20.0 || saved.engine_temp_c > 150.0 ||
+        saved.engine_load < 0.0 || saved.engine_load > 1.0 ||
+        saved.odometer_m < 0.0 || saved.damage < 0.0 || saved.damage > 1.0 ||
+        saved.gear < -1 || saved.gear > 8) return false;
+    state_ = saved;
+    last_traffic_hit_z_ = -1000000.0;
+    return true;
 }
 
 } // namespace gts2
