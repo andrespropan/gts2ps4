@@ -81,11 +81,16 @@ int main() {
     Software3D world(650,540);
     bool engineOn = true;
     bool paused = false;
+    int cameraMode = 0;
+    int missionType = 0;
     int frame=0;
 
     for (;;) {
         pad.Update();
         if (pad.StartPressed()) paused = !paused;
+        if (!paused && pad.TouchpadPressed()) cameraMode = (cameraMode + 1) % 3;
+        if (!paused && !career.job_active && pad.L3Pressed()) missionType = (missionType + 2) % 3;
+        if (!paused && !career.job_active && pad.R3Pressed()) missionType = (missionType + 1) % 3;
         if (!paused && pad.R1Held() && pad.DpadUpPressed() && input.gear < 8) ++input.gear;
         if (!paused && pad.R1Held() && pad.DpadDownPressed() && input.gear > -1) --input.gear;
         if (!paused && pad.CirclePressed()) engineOn = !engineOn;
