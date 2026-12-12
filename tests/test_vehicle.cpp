@@ -80,6 +80,17 @@ int main() {
     assert(trafficTest.telemetry().speed_mps < 15.0);
     assert(trafficTest.telemetry().traffic_time_s > 0.39);
 
+    // Wet asphalt reduces available grip compared with a dry road.
+    gts2::Vehicle dryRoad, wetRoad;
+    gts2::Telemetry dryState=dryRoad.telemetry(), wetState=wetRoad.telemetry();
+    dryState.z=5000.0; wetState.z=5000.0;
+    wetState.traffic_time_s=110.0;
+    assert(dryRoad.restore(dryState) && wetRoad.restore(wetState));
+    gts2::Input gripInput; gripInput.gear=1; gripInput.clutch=false; gripInput.throttle=1.0;
+    for(int i=0;i<60;++i) { dryRoad.step(gripInput,0.02); wetRoad.step(gripInput,0.02); }
+    assert(wetRoad.telemetry().road_wetness>0.4);
+    assert(wetRoad.telemetry().speed_mps<dryRoad.telemetry().speed_mps);
+
     bool rejected = false;
     try { truck.step(input, 0.1); } catch (const std::invalid_argument&) { rejected = true; }
     assert(rejected);
