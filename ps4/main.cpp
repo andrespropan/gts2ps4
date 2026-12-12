@@ -62,18 +62,30 @@ int main() {
     FILE* save = std::fopen("/data/gts2ps4_save.txt", "r");
     if (save) {
         char magic[24] = {};
-        if (std::fscanf(save, "%23s", magic) == 1 && std::strcmp(magic, "GTS2SAVE2") == 0) {
+        const bool hasMagic = std::fscanf(save, "%23s", magic) == 1;
+        if (hasMagic && (std::strcmp(magic, "GTS2SAVE3") == 0 ||
+                         std::strcmp(magic, "GTS2SAVE2") == 0)) {
+            const bool version3 = std::strcmp(magic, "GTS2SAVE3") == 0;
             gts2::Telemetry t = truck.telemetry();
             double money = career.money;
             int deliveries = 0, gear = 0, engineRunning = 1;
-            const int read = std::fscanf(save,
-                "%lf %d %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %d %d",
-                &money, &deliveries, &t.speed_mps, &t.rpm, &t.x, &t.z, &t.yaw,
-                &t.trailer_yaw, &t.fuel_l, &t.engine_temp_c, &t.engine_load,
-                &t.odometer_m, &t.damage, &gear, &engineRunning);
+            int read = 0;
+            if (version3) {
+                read = std::fscanf(save,
+                    "%lf %d %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %d %d",
+                    &money, &deliveries, &t.speed_mps, &t.rpm, &t.x, &t.z, &t.yaw,
+                    &t.trailer_yaw, &t.fuel_l, &t.engine_temp_c, &t.engine_load,
+                    &t.odometer_m, &t.traffic_time_s, &t.damage, &gear, &engineRunning);
+            } else {
+                read = std::fscanf(save,
+                    "%lf %d %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %d %d",
+                    &money, &deliveries, &t.speed_mps, &t.rpm, &t.x, &t.z, &t.yaw,
+                    &t.trailer_yaw, &t.fuel_l, &t.engine_temp_c, &t.engine_load,
+                    &t.odometer_m, &t.damage, &gear, &engineRunning);
+            }
             t.gear = gear;
             t.engine_running = engineRunning != 0;
-            if (read == 15 && std::isfinite(money) && money >= 0.0 &&
+            if (read == (version3 ? 16 : 15) && std::isfinite(money) && money >= 0.0 &&
                 money <= 100000000.0 && deliveries >= 0 && deliveries <= 1000000 &&
                 truck.restore(t)) {
                 career.money = money;
