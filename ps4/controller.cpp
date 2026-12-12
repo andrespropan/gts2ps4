@@ -55,6 +55,7 @@ bool Controller::L1Pressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON
 bool Controller::L1Held() const { return CheckButtonsHeld(ORBIS_PAD_BUTTON_L1); }
 bool Controller::L2Pressed() const { return CheckButtonsHeld(ORBIS_PAD_BUTTON_L2); }
 bool Controller::R1Pressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_R1); }
+bool Controller::R1Held() const { return CheckButtonsHeld(ORBIS_PAD_BUTTON_R1); }
 bool Controller::R2Pressed() const { return CheckButtonsHeld(ORBIS_PAD_BUTTON_R2); }
 bool Controller::L3Pressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_L3); }
 bool Controller::R3Pressed() const { return CheckButtonsPressed(ORBIS_PAD_BUTTON_R3); }
