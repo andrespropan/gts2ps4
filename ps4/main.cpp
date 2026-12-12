@@ -114,7 +114,7 @@ int main() {
     for (;;) {
         pad.Update();
         if (pad.StartPressed()) paused = !paused;
-        if (!paused && pad.TouchpadPressed()) cameraMode = (cameraMode + 1) % 3;
+        if (!paused && pad.TouchpadPressed()) cameraMode = (cameraMode + 1) % 4;
         if (!paused && !career.job_active && pad.L3Pressed()) missionType = (missionType + 2) % 3;
         if (!paused && !career.job_active && pad.R3Pressed()) missionType = (missionType + 1) % 3;
         if (!paused && pad.R1Held() && pad.DpadUpPressed() && input.gear < 8) ++input.gear;
