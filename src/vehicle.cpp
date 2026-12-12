@@ -121,6 +121,15 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
     const double road_wheel_angle = steering * 0.48;
     const double yaw_rate = speed_for_steering / cfg_.wheelbase_m *
         std::tan(road_wheel_angle);
+    // Damped suspension body response: braking/acceleration pitches the cab,
+    // while cornering rolls the chassis. This is deliberately bounded.
+    const double longitudinalAccel = net_force / cfg_.mass_kg;
+    const double lateralAccel = speed_for_steering * yaw_rate;
+    const double targetPitch = clamp(-longitudinalAccel * 0.010, -0.075, 0.075);
+    const double targetRoll = clamp(lateralAccel * 0.014, -0.095, 0.095);
+    const double suspensionBlend = clamp(dt * 4.2, 0.0, 1.0);
+    state_.body_pitch_rad += (targetPitch - state_.body_pitch_rad) * suspensionBlend;
+    state_.body_roll_rad += (targetRoll - state_.body_roll_rad) * suspensionBlend;
     state_.yaw += yaw_rate * dt;
     // Single-trailer yaw follows the tractor through the hitch; reverse motion naturally destabilizes it.
     const double articulation = std::atan2(std::sin(state_.yaw - state_.trailer_yaw),
@@ -196,12 +205,14 @@ bool Vehicle::restore(const Telemetry& saved) {
         !std::isfinite(saved.fuel_l) || !std::isfinite(saved.engine_temp_c) ||
         !std::isfinite(saved.engine_load) || !std::isfinite(saved.odometer_m) ||
         !std::isfinite(saved.traffic_time_s) ||
+        !std::isfinite(saved.body_pitch_rad) || !std::isfinite(saved.body_roll_rad) ||
         !std::isfinite(saved.damage) || saved.speed_mps < -35.0 || saved.speed_mps > 45.0 ||
         saved.rpm < 0.0 || saved.rpm > cfg_.redline_rpm ||
         saved.fuel_l < 0.0 || saved.fuel_l > cfg_.fuel_capacity_l ||
         saved.engine_temp_c < 20.0 || saved.engine_temp_c > 150.0 ||
         saved.engine_load < 0.0 || saved.engine_load > 1.0 ||
         saved.odometer_m < 0.0 || saved.traffic_time_s < 0.0 || saved.damage < 0.0 || saved.damage > 1.0 ||
+        std::abs(saved.body_pitch_rad) > 0.15 || std::abs(saved.body_roll_rad) > 0.18 ||
         saved.gear < -1 || saved.gear > 8) return false;
     state_ = saved;
     state_.road_wetness = 0.0;
