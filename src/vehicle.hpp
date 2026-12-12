@@ -26,6 +26,8 @@ struct Telemetry {
     double odometer_m = 0.0;
     double traffic_time_s = 0.0;
     double road_wetness = 0.0;      // 0 dry, 1 fully wet; derived from the weather clock
+    double body_pitch_rad = 0.0;     // suspension/body response to longitudinal acceleration
+    double body_roll_rad = 0.0;      // suspension/body response to lateral acceleration
     double damage = 0.0;          // 0..1
     int gear = 0;
     bool engine_running = true;
