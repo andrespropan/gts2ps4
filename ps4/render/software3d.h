@@ -8,7 +8,7 @@ public:
     struct Vec3 { float x, y, z; };
     struct ScreenVertex { float x, y, z; };
     Software3D(int width = 960, int height = 540);
-    void Render(Scene2D& target, const gts2::Telemetry& telemetry);
+    void Render(Scene2D& target, const gts2::Telemetry& telemetry, int cameraMode = 0);
 private:
     int width_;
     int height_;
