@@ -177,7 +177,9 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     };
     const Color sky = tint({112,174,218},{10,17,39},night);
     const Color grass = tint({74,119,70},{27,48,39},night);
-    const Color asphalt = tint({55,59,64},{24,29,39},night);
+    const Color dryAsphalt = tint({55,59,64},{24,29,39},night);
+    const float wet = static_cast<float>(std::max(0.0,std::min(1.0,telemetry.road_wetness)));
+    const Color asphalt = tint(dryAsphalt,{43,59,72},wet*0.78f);
     target.DrawRectangle(0,0,width_*2,height_*2,sky);
     const float c=static_cast<float>(std::cos(telemetry.yaw));
     const float s=static_cast<float>(std::sin(telemetry.yaw));
@@ -334,9 +336,10 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     }
     // Deterministic weather cycle: a rain shower in one quarter of the cycle.
     const int weatherPhase = static_cast<int>(std::fmod(telemetry.traffic_time_s, 360.0) / 90.0);
-    if (weatherPhase == 2) {
+    if (weatherPhase == 1 && telemetry.road_wetness > 0.08) {
         const float rainTime = static_cast<float>(telemetry.traffic_time_s);
-        for (int drop=0; drop<105; ++drop) {
+        const int rainCount = 35 + static_cast<int>(telemetry.road_wetness * 150.0);
+        for (int drop=0; drop<rainCount; ++drop) {
             const unsigned seed = static_cast<unsigned>(drop*7919+17);
             const int x = static_cast<int>((seed*37u + static_cast<unsigned>(rainTime*91.0f)) % static_cast<unsigned>(width_*2));
             const int y = static_cast<int>((seed*61u + static_cast<unsigned>(rainTime*173.0f)) % static_cast<unsigned>(height_*2));
