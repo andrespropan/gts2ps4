@@ -156,9 +156,11 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     // Three viewpoints: offset chase, close bonnet view and elevated route view.
     if (cameraMode == 1) camera_ = {0.0f, 4.0f, 2.8f};
     else if (cameraMode == 2) camera_ = {0.0f, 17.0f, -12.0f};
+    else if (cameraMode == 3) camera_ = {-0.52f, 2.55f, 0.55f};
     else camera_ = {5.5f, 7.0f, -18.0f};
     Vec3 lookAt = cameraMode == 1 ? Vec3{0.0f,2.0f,42.0f}
-                 : (cameraMode == 2 ? Vec3{0.0f,0.0f,38.0f} : Vec3{0.0f,1.7f,7.0f});
+                 : (cameraMode == 2 ? Vec3{0.0f,0.0f,38.0f}
+                 : (cameraMode == 3 ? Vec3{0.0f,2.35f,42.0f} : Vec3{0.0f,1.7f,7.0f}));
     forward_ = normalize3(sub3(lookAt,camera_));
     right_ = normalize3(cross3(forward_,{0.0f,1.0f,0.0f}));
     up_ = normalize3(cross3(right_,forward_));
@@ -237,6 +239,7 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     // Reconstructed 6x4 tractor and box trailer; dimensions remain approximate.
     box(target,{0.0f,1.18f,-3.55f},{2.15f,0.48f,8.5f},{39,46,54});
     boxRotated(target,{0.0f,2.78f,-6.15f},{2.55f,3.30f,7.15f},{190,195,201},-static_cast<float>(telemetry.articulation_rad),-2.35f);
+    if (cameraMode != 3) {
     box(target,{0.0f,1.02f,0.25f},{2.42f,0.58f,4.15f},{45,52,61});
     box(target,{0.0f,2.22f,2.35f},{2.52f,2.42f,2.92f},{184,43,38});
     box(target,{0.0f,3.52f,2.38f},{2.50f,0.24f,2.82f},{151,31,29});
@@ -252,6 +255,25 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     box(target,{1.42f,2.74f,3.10f},{0.22f,0.18f,0.22f},{35,39,44});
     box(target,{-1.50f,2.90f,3.16f},{0.10f,0.38f,0.28f},{32,37,42});
     box(target,{1.50f,2.90f,3.16f},{0.10f,0.38f,0.28f},{32,37,42});
+    } else {
+        // First-person cab: dashboard, driver seat, steering column and wheel.
+        box(target,{0.0f,1.02f,0.25f},{2.42f,0.58f,4.15f},{45,52,61});
+        box(target,{-0.50f,1.55f,2.62f},{1.95f,0.42f,0.82f},{34,42,50});
+        box(target,{-0.50f,1.82f,2.25f},{1.80f,0.10f,0.38f},{17,24,32});
+        box(target,{-0.50f,1.30f,0.55f},{0.88f,0.22f,0.95f},{45,49,54});
+        box(target,{-0.50f,1.85f,0.10f},{0.82f,1.05f,0.22f},{55,59,65});
+        box(target,{-0.50f,1.98f,1.55f},{0.12f,0.12f,0.72f},{65,70,76});
+        cylinderX(target,{-0.50f,2.03f,1.92f},0.39f,0.045f,{27,32,38},{18,22,28},0.0f);
+        cylinderX(target,{-0.50f,2.03f,1.92f},0.075f,0.065f,{110,116,122},{55,62,69},0.0f);
+        // Windshield pillars and roof leave the road view open.
+        box(target,{-1.18f,2.68f,3.62f},{0.12f,1.72f,0.16f},{38,43,49});
+        box(target,{1.18f,2.68f,3.62f},{0.12f,1.72f,0.16f},{38,43,49});
+        box(target,{0.0f,3.55f,2.50f},{2.42f,0.14f,2.75f},{49,54,60});
+        box(target,{-0.48f,1.91f,2.88f},{0.76f,0.20f,0.08f},{12,18,25});
+        box(target,{-0.70f,1.94f,2.94f},{0.10f,0.045f,0.025f},{45,205,220});
+        box(target,{-0.48f,1.94f,2.94f},{0.10f,0.045f,0.025f},{80,205,130});
+        box(target,{-0.26f,1.94f,2.94f},{0.10f,0.045f,0.025f},{230,165,60});
+    }
     box(target,{-1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
     box(target,{1.29f,1.62f,2.25f},{0.05f,0.07f,0.22f},{220,210,175});
     box(target,{-1.05f,2.85f,0.55f},{0.16f,1.60f,0.18f},{72,76,81});
