@@ -211,8 +211,7 @@ void Software3D::Render(Scene2D& target, const gts2::Telemetry& telemetry, int c
     for(int n=0;n<5;++n) {
         const float base=static_cast<float>(trafficBase+n*260+105);
         for(int lane=-1;lane<=1;lane+=2) {
-            const float direction=(n%2==0)?1.0f:-1.0f;
-            const float trafficZ=base+direction*static_cast<float>(n*23);
+            const float trafficZ=base;
             const float laneX=static_cast<float>(lane)*3.35f;
             const float bob=static_cast<float>(std::sin((trafficZ+telemetry.z*0.18f)*0.012f))*0.25f;
             const Color body=(n%3==0)?Color{190,55,45}:((n%3==1)?Color{45,105,170}:Color{190,185,165});
