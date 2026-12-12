@@ -17,6 +17,8 @@ int main() {
     assert(truck.telemetry().speed_mps > 0.0);
     assert(truck.telemetry().yaw > 0.0);
     assert(truck.telemetry().articulation_rad > 0.0);
+    assert(std::isfinite(truck.telemetry().body_pitch_rad));
+    assert(std::isfinite(truck.telemetry().body_roll_rad));
     assert(truck.telemetry().trailer_yaw > 0.0);
     assert(truck.telemetry().rpm >= 650.0);
     assert(truck.telemetry().odometer_m > 0.0);
