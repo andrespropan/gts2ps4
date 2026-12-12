@@ -20,7 +20,7 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Cuatro cámaras: persecución, capó, vista elevada y cabina interior.
 - [x] Tráfico en movimiento en ambos sentidos, con velocidades individuales, variación de ritmo, cambios laterales suaves y luces de freno.
 - [x] Colisiones calculadas contra las mismas trayectorias que dibuja el renderizador.
-- [x] Reloj del tráfico persistente y guardado versionado GTS2SAVE3, compatible con partidas GTS2SAVE2 y guardados antiguos.
+- [x] Reloj del tráfico persistente y guardado versionado GTS2SAVE4, compatible con GTS2SAVE3, GTS2SAVE2 y guardados antiguos; también conserva contratos activos.
 - [x] Articulación básica del remolque y lectura visual de su ángulo.
 - [x] Encargos seleccionables de 5 km, 15 km y 30 km con recompensas crecientes y penalización por daños.
 - [x] Economía de prototipo: saldo, repostaje y reparación.
@@ -28,7 +28,8 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Instrumentación digital para velocidad, RPM, marcha, combustible, temperatura y saldo.
 - [x] Colisiones básicas con tráfico procedural: reducen velocidad y registran daño.\n- [x] Ciclo visual de día/noche de 8 minutos, con cielo, terreno y carretera que cambian de iluminación.
 - [x] Faros del camión y haz frontal visible durante la noche.
-- [x] Lluvia visual procedural por ciclos (todavía sin efecto físico sobre la adherencia).
+- [x] Clima procedural con lluvia, humedad residual y pérdida de adherencia sobre asfalto mojado.
+- [x] Guardado y restauración de contratos activos: distancia, progreso, daño inicial y recompensa.
 - [ ] Suspensión avanzada, mapas y carreteras variadas.
 - [x] Cabina de conducción en primera persona con volante, tablero, asiento, pilares y techo.
 - [ ] Modelos y texturas fieles al original, sombras avanzadas.
