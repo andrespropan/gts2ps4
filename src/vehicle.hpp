@@ -25,6 +25,7 @@ struct Telemetry {
     double engine_load = 0.0;
     double odometer_m = 0.0;
     double traffic_time_s = 0.0;
+    double road_wetness = 0.0;      // 0 dry, 1 fully wet; derived from the weather clock
     double damage = 0.0;          // 0..1
     int gear = 0;
     bool engine_running = true;
