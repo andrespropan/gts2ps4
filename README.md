@@ -22,9 +22,9 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Articulación básica del remolque y lectura visual de su ángulo.
 - [x] Encargos seleccionables de 5 km, 15 km y 30 km con recompensas crecientes y penalización por daños.
 - [x] Economía de prototipo: saldo, repostaje y reparación.
-- [x] Guardado local del saldo y entregas en `/data/gts2ps4_save.txt`.
+- [x] Guardado versionado del saldo, entregas y estado del camión (posición, velocidad, marcha, combustible, temperatura y daños), con lectura compatible de partidas antiguas.
 - [x] Instrumentación digital para velocidad, RPM, marcha, combustible, temperatura y saldo.
-- [ ] Colisiones físicas con tráfico, suspensión avanzada y mapas variados.
+- [x] Colisiones básicas con tráfico procedural: reducen velocidad y registran daño.\n- [ ] Suspensión avanzada, mapas y carreteras variadas.
 - [ ] Cabina interior detallada, modelos y texturas fieles al original, sombras avanzadas.
 - [ ] Audio, menús completos, garaje visual y selección de rutas.
 - [ ] Validación del paquete en una PS4 física.
@@ -39,7 +39,7 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - Cruceta izquierda/derecha: dirección.
 - Touchpad: cambiar cámara (persecución/capó/elevada).
 - L3/R3: seleccionar contrato corto/medio/largo antes de aceptarlo.
-- Options: pausar o reanudar.
+- Options: pausar o reanudar; el progreso se guarda automáticamente cada 5 segundos.
 - Círculo: encender/apagar motor.
 - X: aceptar el contrato seleccionado.
 - Triángulo: comprar hasta 20 L de combustible (₡850/L de juego).
