@@ -30,7 +30,8 @@ Proyecto experimental para construir un simulador de camiones nativo para PS4, i
 - [x] Faros del camión y haz frontal visible durante la noche.
 - [x] Clima procedural con lluvia, humedad residual y pérdida de adherencia sobre asfalto mojado.
 - [x] Guardado y restauración de contratos activos: distancia, progreso, daño inicial y recompensa.
-- [ ] Suspensión avanzada, mapas y carreteras variadas.
+- [x] Respuesta visual de suspensión: cabeceo al acelerar/frenar y balanceo al girar.
+- [ ] Mapas y carreteras variadas.
 - [x] Cabina de conducción en primera persona con volante, tablero, asiento, pilares y techo.
 - [ ] Modelos y texturas fieles al original, sombras avanzadas.
 - [ ] Audio, menús completos, garaje visual y selección de rutas.
