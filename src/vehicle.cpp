@@ -131,9 +131,11 @@ const Telemetry& Vehicle::step(const Input& in, double dt) {
     }
     // Sweep the tractor against the same moving traffic used by the renderer.
     state_.traffic_time_s += dt;
-    const int firstTraffic = static_cast<int>(std::floor((state_.z - 130.0 - 100.0) / 92.0));
-    for (int i=firstTraffic; i<=firstTraffic+4; ++i) {
-        for (int lane=-1; lane<=1; lane+=2) {
+    for (int lane=-1; lane<=1; lane+=2) {
+        const double direction = lane < 0 ? -1.0 : 1.0;
+        const int centerIndex = static_cast<int>(std::floor(
+            (state_.z - 100.0 - direction * 18.0 * state_.traffic_time_s) / 92.0));
+        for (int i=centerIndex-3; i<=centerIndex+3; ++i) {
             const TrafficCar car = trafficCar(i,lane,state_.traffic_time_s);
             const double longitudinal = std::abs(state_.z - car.z);
             const double lateral = std::abs(state_.x - car.x);
