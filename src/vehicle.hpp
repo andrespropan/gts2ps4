@@ -24,6 +24,7 @@ struct Telemetry {
     double engine_temp_c = 78.0;
     double engine_load = 0.0;
     double odometer_m = 0.0;
+    double traffic_time_s = 0.0;
     double damage = 0.0;          // 0..1
     int gear = 0;
     bool engine_running = true;
